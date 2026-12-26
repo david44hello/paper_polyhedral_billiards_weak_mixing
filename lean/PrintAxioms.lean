@@ -1,0 +1,13 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+public import PolyhedralBilliards
+
+#check @PolyhedralBilliards.theorem_5_3_reflection_density
+#print axioms PolyhedralBilliards.theorem_5_3_reflection_density
+#check @PolyhedralBilliards.theorem_1_4_interval_reflection_group_classification
+#print axioms PolyhedralBilliards.theorem_1_4_interval_reflection_group_classification
+#check @PolyhedralBilliards.corollary_1_5_diatomic_reflection_group_dense
+#print axioms PolyhedralBilliards.corollary_1_5_diatomic_reflection_group_dense
+#check @PolyhedralBilliards.theorem_1_6_ring_reflection_group_classification
+#print axioms PolyhedralBilliards.theorem_1_6_ring_reflection_group_classification
