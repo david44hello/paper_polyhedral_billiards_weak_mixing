@@ -1,3 +1,4 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
 public import PolyhedralBilliards.Defs
@@ -7,11 +8,11 @@ public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 
 /-!
 # Section 6 Real-Number Bridge: Lemma 6.1 and Reflection-Group Classifications
-(Theorems 1.4, 1.5, 1.6)
+(Theorems 1.4 and 1.6 and Corollary 1.5)
 
 Bridges the exact `ℤ[√5]` / `ℚ(√5)` kernel-verified computations in
 `PolyhedralBilliards.Sec6HardPointGas` to real Euclidean geometry (`EuclideanVec N`,
-`RelativeHyperplane M`, `OrthGroup`, `reflectionSubgroup`) and `CoxeterClassificationHypothesis`.
+`RelativeHyperplane M`, `OrthGroup`, `reflectionSubgroup`) and `ReflectionNormalAlternatives`.
 -/
 
 @[expose] public section
@@ -19,7 +20,7 @@ Bridges the exact `ℤ[√5]` / `ℚ(√5)` kernel-verified computations in
 namespace PolyhedralBilliards
 
 open scoped BigOperators InnerProductSpace
-open HardPointRoots
+open HardPointClassification
 
 /-! ## Section 1: Orthogonal Group, Reflections, Gram Isometries, and Finite-Orbit Helpers -/
 
@@ -1408,7 +1409,7 @@ lemma inner_sq_lt_one_of_unit_ne_pm {E : Type*} [NormedAddCommGroup E] [InnerPro
 /-- **Lemma 6.1** (Pairwise squared cosines of reflection normals in a finite irreducible
     reflection group in `O(d)`, `d ≥ 3`). -/
 theorem lemma_6_1_root_angles
-    (hCox : CoxeterClassificationHypothesis)
+    (hCox : ReflectionNormalAlternatives)
     {d : ℕ} (hd : 3 ≤ d) (S : Set (EuclideanVec d)) (hS : ∀ u ∈ S, ‖u‖ = 1)
     (hfin : Set.Finite (reflectionSubgroup S hS : Set (OrthGroup (EuclideanVec d))))
     (hirr : ActsIrreducibly (reflectionSubgroup S hS)) :
@@ -1524,7 +1525,7 @@ theorem lemma_6_1_root_angles
 
 /-- Transfer of Lemma 6.1 to any finite-dimensional real inner product space `E` of dimension `d ≥ 3`. -/
 theorem lemma_6_1_root_angles_space
-    (hCox : CoxeterClassificationHypothesis)
+    (hCox : ReflectionNormalAlternatives)
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     {d : ℕ} (hd : 3 ≤ d) (hdim : Module.finrank ℝ E = d)
     (S : Set E) (hS : ∀ u ∈ S, ‖u‖ = 1)
@@ -2819,7 +2820,7 @@ private lemma mass_next_of_p {a b r : ℝ} (ha : 0 < a) (hb : 0 < b) (hr : 0 < r
 /-- **Sufficiency of Theorem 1.4:** a finite interval reflection group (`N ≥ 3`) implies
     `IsExceptionalIntervalMass N M.m`. -/
 private lemma interval_exceptional_of_finite
-    (hCox : CoxeterClassificationHypothesis)
+    (hCox : ReflectionNormalAlternatives)
     {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N)
     (hfin : Set.Finite (intervalReflectionGroup (by omega) M : Set (OrthGroup (EuclideanVec N)))) :
     IsExceptionalIntervalMass N M.m := by
@@ -3095,7 +3096,7 @@ private lemma interval_exceptional_of_finite
       · exact ⟨.minus, by rw [hval_c2_toReal]; exact hm⟩
       · exact ⟨.plus, by rw [hval_c2_toReal]; exact hp⟩
     rcases hN34 with rfl | rfl
-    · -- `N = 3`: ruled out by `HardPointRoots.interval_N3_H3_empty`!
+    · -- `N = 3`: ruled out by `HardPointClassification.interval_N3_H3_empty`!
       obtain ⟨h0, hh0⟩ := hc2_hval ⟨0, by omega⟩
       obtain ⟨h1, hh1⟩ := hc2_hval ⟨1, by omega⟩
       obtain ⟨h2, hh2⟩ := hc2_hval ⟨2, by omega⟩
@@ -3111,10 +3112,10 @@ private lemma interval_exceptional_of_finite
         rw [← hc2_last]; exact hh2
       have heqQ : Q5.eqQ (F_val h0 h1) h2.c2 = true :=
         (q5ToReal_eq_iff (F_val_den_pos h0 h1) (hval_c2_den_pos h2)).mpr (hp1_a.symm.trans hp1_b)
-      have hemp := HardPointRoots.interval_N3_H3_empty h0 h1 h2
+      have hemp := HardPointClassification.interval_N3_H3_empty h0 h1 h2
       rw [hemp] at heqQ
       exact absurd heqQ (by decide)
-    · -- `N = 4`: classified by `HardPointRoots.interval_N4_H4_classification`!
+    · -- `N = 4`: classified by `HardPointClassification.interval_N4_H4_classification`!
       obtain ⟨h0, hh0⟩ := hc2_hval ⟨0, by omega⟩
       obtain ⟨h1, hh1⟩ := hc2_hval ⟨1, by omega⟩
       obtain ⟨h2, hh2⟩ := hc2_hval ⟨2, by omega⟩
@@ -3144,7 +3145,7 @@ private lemma interval_exceptional_of_finite
         rw [q5ToReal_add (F_val_den_pos h0 h1) (F_val_den_pos h3 h2), q5ToReal_ofInt,
           ← hp1_eq, ← hq2_eq]
         norm_num
-      have hmem := (HardPointRoots.interval_N4_H4_classification h0 h1 h2 h3).mp hsol
+      have hmem := (HardPointClassification.interval_N4_H4_classification h0 h1 h2 h3).mp hsol
       have hs5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
       have hmatch : ∀ (t : Fin 4 → ℝ), t ∈ h4IntervalTuples →
           t 0 = 1 →
@@ -3218,7 +3219,7 @@ private lemma interval_exceptional_of_finite
     For `N ≥ 3`, the reflection group of the `[0, 1]` hard-point gas is infinite if and only if
     the mass tuple is not exceptional (equal masses, `F_4`, or one of the 10 `H_4` tuples). -/
 theorem theorem_1_4_interval_group_classification
-    (hCox : CoxeterClassificationHypothesis)
+    (hCox : ReflectionNormalAlternatives)
     {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) :
     Set.Infinite (intervalReflectionGroup (by omega) M : Set (OrthGroup (EuclideanVec N))) ↔
       ¬ IsExceptionalIntervalMass N M.m := by
@@ -3235,7 +3236,7 @@ section Corollary15
 /-- **Corollary 1.5:** Every alternating diatomic hard-point gas on `[0, 1]` with `N ≥ 3`
     has an infinite reflection group. -/
 theorem corollary_1_5_diatomic_infinite
-    (hCox : CoxeterClassificationHypothesis)
+    (hCox : ReflectionNormalAlternatives)
     {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) (hdiat : IsAlternatingDiatomic M.m) :
     Set.Infinite (intervalReflectionGroup (by omega) M : Set (OrthGroup (EuclideanVec N))) := by
   rw [theorem_1_4_interval_group_classification hCox hN M]
@@ -3910,7 +3911,7 @@ private lemma ring_null_vector_system {N : ℕ} (hN : 4 ≤ N) (M : MassTuple N)
 /-- **Sufficiency of Theorem 1.6:** a finite ring reflection group (`N ≥ 4`) implies
     `IsExceptionalRingMass N M.m`. -/
 private lemma ring_exceptional_of_finite
-    (hCox : CoxeterClassificationHypothesis)
+    (hCox : ReflectionNormalAlternatives)
     {N : ℕ} (hN : 4 ≤ N) (M : MassTuple N)
     (hfin : Set.Finite (ringReflectionGroup (by omega) M : Set (OrthGroup (RelativeHyperplane M)))) :
     IsExceptionalRingMass N M.m := by
@@ -4041,7 +4042,7 @@ private lemma ring_exceptional_of_finite
         have hs3 : z5ToReal h3.s4 = 4 * c 3 := by linarith [hh3]
         rw [hs0, hs1, hs2, hs3]
         linear_combination 256 * hdet4
-      have hmem := (HardPointRoots.ring_N4_H3_detG_classification h0 h1 h2 h3).mp
+      have hmem := (HardPointClassification.ring_N4_H3_detG_classification h0 h1 h2 h3).mp
         ((z5ToReal_eq_zero_iff _).mp hdet4Z)
       have hcanon : ∀ s : Fin 4,
           c (0 + s) = z5ToReal HVal.plus.s4 / 4 →
@@ -4222,7 +4223,7 @@ private lemma ring_exceptional_of_finite
         have hs4 : z5ToReal h4.s4 = 4 * c 4 := by linarith [hh4]
         rw [hs0, hs1, hs2, hs3, hs4]
         linear_combination 1024 * hdet5
-      have hmem := (HardPointRoots.ring_N5_H4_detG_classification h0 h1 h2 h3 h4).mp
+      have hmem := (HardPointClassification.ring_N5_H4_detG_classification h0 h1 h2 h3 h4).mp
         ((z5ToReal_eq_zero_iff _).mp hdet5Z)
       have hcanon : ∀ s : Fin 5,
           c (0 + s) = z5ToReal HVal.plus.s4 / 4 →
@@ -4370,7 +4371,7 @@ private lemma ring_exceptional_of_finite
     only if the mass tuple is not exceptional (equal masses, `(1, φ³, φ³, φ³)` at `N = 4`, or
     `(1, φ³, φ³, φ³, φ³)` at `N = 5` up to cyclic shift and positive scaling). -/
 theorem theorem_1_6_ring_group_classification
-    (hCox : CoxeterClassificationHypothesis)
+    (hCox : ReflectionNormalAlternatives)
     {N : ℕ} (hN : 4 ≤ N) (M : MassTuple N) :
     Set.Infinite (ringReflectionGroup (by omega) M : Set (OrthGroup (RelativeHyperplane M))) ↔
       ¬ IsExceptionalRingMass N M.m := by

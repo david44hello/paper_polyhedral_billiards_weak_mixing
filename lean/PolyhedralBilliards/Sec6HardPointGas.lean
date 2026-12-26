@@ -1,6 +1,7 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import PolyhedralBilliards.ChallengeDefs
+public import PolyhedralBilliards.ExternalInputs
 
 @[expose] public section
 
@@ -13,23 +14,23 @@ Verifies in exact `ℤ[√5]` arithmetic:
   2. Complete finite root systems `Φ(F4)` (48 roots), `Φ(H3)` (30 roots), and `Φ(H4)` (120 roots):
      exact cardinalities, exact closure under all root reflections (for `F4`, `H3`, and `H4`),
      and exact sets of pairwise squared cosines (`Lemma 6.1`).
-  3. Exact `3 × 3` table of `F(a,b) = 1 - b / (1 - a)` over `ℚ(√5)` (`Theorem 6.2 Step 3`):
+  3. Exact `3 × 3` table of `F(a,b) = 1 - b / (1 - a)` over `ℚ(√5)` (`Section 6.2, Step 3`):
      - `H3` (`N = 3` on `[0,1]`): ZERO hits in `{c_-, c_0, c_+}`.
      - `H4` (`N = 4` on `[0,1]`): EXACT bijection `F(c0,c1) + F(c3,c2) = 1` (both `> 0`)
        with the 10 explicit quadruples (and none is alternating diatomic `m1 = m3 ∧ m2 = m4`).
   4. Exhaustive exact `det(G_4) = 0` (all 81 tuples) and `det(G_5) = 0` (all 243 tuples)
-     for the ring `S¹` (`Theorem 6.3 Step 3`):
+     for the ring `S¹` (`Section 6.3, Step 3`):
      the ONLY zero-determinant patterns in `{c_-, c_0, c_+}^N` are equal masses `(0,...,0)`
      and the unique cyclic orbits of `(+,-,0,-)` (`N = 4`, `H3`) and `(+,-,0,0,-)` (`N = 5`, `H4`).
   5. Exact explicit root embeddings into `Φ(H4)` and `Φ(H3)` for all 4 reversal/Galois `H4`
      interval orbits (covering all 10 tuples) and both ring orbits (`N = 4` `H3` and `N = 5` `H4`),
      including exact positive null-vector relations `∑ v_k r_k = 0` and exact `τ ∘ σ` invariance
      of `Φ(H4)`.
-  6. Exact crystallographic `[0,1]` induction (`Theorem 6.2 Step 2`): `p_m = (m+2)/(2(m+1))`
+  6. Exact crystallographic `[0,1]` induction (`Section 6.2, Step 2`): `p_m = (m+2)/(2(m+1))`
      for all `m ≥ 1` and elimination of all unequal-mass cases except `(6,2,1,3)` and `(3,1,2,6)`.
 -/
 
-namespace HardPointRoots
+namespace HardPointClassification
 
 namespace Z5
 
@@ -130,7 +131,7 @@ theorem hval_s4_sq_matches :
     allHVal.all (fun v => Q5.eqQ (Q5.mk' v.c2_16.a v.c2_16.b 16) v.c2) = true := by
   decide
 
-/-! ## Section 2: Theorem 6.2 Step 3 — Exact `3 × 3` table of `F(a,b) = 1 - b/(1-a)`
+/-! ## Section 2: Section 6.2, Step 3 — Exact `3 × 3` table of `F(a,b) = 1 - b/(1-a)`
     Proves:
     (A) Zero `H3` solutions on `[0,1]` (`N = 3`).
     (B) Exact bijection with the 10 `H4` quadruples on `[0,1]` (`N = 4`).
@@ -152,7 +153,7 @@ theorem table_F_exact :
     Q5.eqQ (F_val .plus  .plus)  (Q5.mk' 0 (-2) 5) = true := by
   decide
 
-/-- Theorem 6.2 Step 3 (`N = 3`, `H3`): ZERO solutions on `[0,1]`. -/
+/-- Section 6.2, Step 3 (`N = 3`, `H3`): ZERO solutions on `[0,1]`. -/
 theorem interval_N3_H3_empty :
     ∀ a b c : HVal, Q5.eqQ (F_val a b) c.c2 = false := by
   intro a b c
@@ -179,7 +180,7 @@ def isH4IntervalSol (c0 c1 c2 c3 : HVal) : Bool :=
   let q2 := F_val c3 c2
   Q5.isPos p2 && Q5.isPos q2 && Q5.eqQ (Q5.add p2 q2) (Q5.ofInt 1)
 
-/-- Theorem 6.2 Step 3 (`N = 4`, `H4`): EXACT classification of all 10 quadruples in `{c_-, c_0, c_+}^4`. -/
+/-- Section 6.2, Step 3 (`N = 4`, `H4`): EXACT classification of all 10 quadruples in `{c_-, c_0, c_+}^4`. -/
 theorem interval_N4_H4_classification :
     ∀ c0 c1 c2 c3 : HVal,
       isH4IntervalSol c0 c1 c2 c3 = true ↔ (c0, c1, c2, c3) ∈ h4IntervalList := by
@@ -203,7 +204,7 @@ theorem corollary_diatomic_no_H4_exception :
     h4IntervalList.all (fun t => !(isDiatomicIntervalN4 t.1 t.2.1 t.2.2.1 t.2.2.2)) = true := by
   decide
 
-/-! ## Section 3: Theorem 6.3 Step 3 — Exhaustive Exact Cycle Gram Determinant `det(G_4) = 0` & `det(G_5) = 0`
+/-! ## Section 3: Section 6.3, Step 3 — Exhaustive Exact Cycle Gram Determinant `det(G_4) = 0` & `det(G_5) = 0`
     Verifies over ALL `3⁴ = 81` (`N = 4`) and ALL `3⁵ = 243` (`N = 5`) tuples in `{c_-, c_0, c_+}^N`
     that `det(G_N) = 0` holds ONLY for equal masses `(0,...,0)` and the unique cyclic orbits of
     `(+,-,0,-)` (`N = 4`, `H3`) and `(+,-,0,0,-)` (`N = 5`, `H4`). -/
@@ -524,7 +525,7 @@ theorem lemma6_1_F4_complete :
         | none   => false)) = true := by
   decide
 
-/-! ## Section 6: Exact Crystallographic Recurrence Step (`Theorem 6.2 Step 2`, all `m ≥ 1`)
+/-! ## Section 6: Exact Crystallographic Recurrence Step (`Section 6.2, Step 2`, all `m ≥ 1`)
     Pure algebraic proof (valid for all `m : Nat`!) of the key recurrence step:
     if `p_m = (m + 2) / (2 * (m + 1))` and `c_m² = 1/4`, then `1 - c_m² / p_m = (m + 3) / (2 * (m + 2))`;
     and if `c_m² = 1/2`, then `1 - c_m² / p_m = 1 / (m + 2)`. -/
@@ -541,7 +542,7 @@ theorem cryst_step_half (m : Nat) :
   have h1 : 2 * (m + 2) - 2 * (m + 1) = 2 := by omega
   rw [h1, Nat.one_mul]
 
-end HardPointRoots
+end HardPointClassification
 
 
 end

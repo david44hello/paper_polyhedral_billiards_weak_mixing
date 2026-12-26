@@ -1,5 +1,4 @@
--- Adapted from MathePhysics/4D_Wilson_Loop_RG (CC0-1.0 public domain).
--- Adaptations Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
 public import Mathlib.Algebra.Lie.OfAssociative
@@ -241,7 +240,7 @@ derivative `γ'`, is near `a` the exponential of a map `Z` with `Z a = 0` and th
 `γ'` at `a`. -/
 theorem exists_hasFDerivAt_exp_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {γ : E → 𝔸} {γ' : E →L[ℝ] 𝔸} {a : E} (h1 : γ a = 1) (hγ : HasFDerivAt γ γ' a) :
-    ∃ Z : E → 𝔸, Z a = 0 ∧ HasFDerivAt Z γ' a ∧ ∀ᶠ (x : E) in 𝓝 a, exp (Z x) = γ x := by
+    ∃ Z : E → 𝔸, Z a = 0 ∧ HasFDerivAt Z γ' a ∧ ∀ᶠ x in 𝓝 a, exp (Z x) = γ x := by
   have hexp : HasStrictFDerivAt (exp : 𝔸 → 𝔸) ((ContinuousLinearEquiv.refl ℝ 𝔸 : 𝔸 →L[ℝ] 𝔸)) 0 :=
     hasStrictFDerivAt_exp_zero
   have hγ1 : γ a = exp (0 : 𝔸) := by rw [h1, exp_zero]
@@ -257,7 +256,7 @@ theorem exists_hasFDerivAt_exp_eq {E : Type*} [NormedAddCommGroup E] [NormedSpac
 /-- A curve `γ` in a real Banach algebra with `γ 0 = 1` and the derivative `D` at `0` is near `0`
 the exponential of a curve `Z` with `Z 0 = 0` and the same derivative `D` at `0`. -/
 theorem exists_hasDerivAt_exp_eq {γ : ℝ → 𝔸} {D : 𝔸} (h1 : γ 0 = 1) (hγ : HasDerivAt γ D 0) :
-    ∃ Z : ℝ → 𝔸, Z 0 = 0 ∧ HasDerivAt Z D 0 ∧ ∀ᶠ (s : ℝ) in 𝓝 0, exp (Z s) = γ s :=
+    ∃ Z : ℝ → 𝔸, Z 0 = 0 ∧ HasDerivAt Z D 0 ∧ ∀ᶠ s in 𝓝 0, exp (Z s) = γ s :=
   exists_hasFDerivAt_exp_eq h1 hγ
 
 end NormedSpace
@@ -274,7 +273,7 @@ then `exp (t Y) ∈ H` for all real `t`: the limit directions of the logarithms 
 `H` near `1` generate one-parameter subgroups of `H` (Hall, Lemma 3.44). -/
 theorem expUnit_smul_mem_of_tendsto (hH : IsClosed (H : Set 𝔸ˣ)) {ι : Type*} {l : Filter ι}
     [l.NeBot] {A : ι → 𝔸} {c : ι → ℝ} {Y : 𝔸} (hA : Tendsto A l (𝓝 0))
-    (hc : Tendsto (fun i ↦ c i • A i) l (𝓝 Y)) (hmem : ∀ᶠ (i : ι) in l, expUnit (A i) ∈ H) (t : ℝ) :
+    (hc : Tendsto (fun i ↦ c i • A i) l (𝓝 Y)) (hmem : ∀ᶠ i in l, expUnit (A i) ∈ H) (t : ℝ) :
     expUnit (t • Y) ∈ H := by
   have hfract : Tendsto (fun i ↦ Int.fract (t * c i) • A i) l (𝓝 0) := by
     refine squeeze_zero_norm (fun i ↦ ?_) (tendsto_norm_zero.comp hA)
@@ -294,7 +293,7 @@ closed subgroup of the units of a real Banach algebra and `γ` a curve of units 
 with the derivative `D` at `0`, and with `γ s ∈ H` for the `s ≠ 0` near `0`.  Then
 `exp (t D) ∈ H` for all real `t`. -/
 theorem expUnit_smul_mem_of_hasDerivAt (hH : IsClosed (H : Set 𝔸ˣ)) {γ : ℝ → 𝔸ˣ} {D : 𝔸}
-    (h1 : γ 0 = 1) (hγ : HasDerivAt (fun s ↦ (γ s : 𝔸)) D 0) (hmem : ∀ᶠ (s : ℝ) in 𝓝[≠] 0, γ s ∈ H)
+    (h1 : γ 0 = 1) (hγ : HasDerivAt (fun s ↦ (γ s : 𝔸)) D 0) (hmem : ∀ᶠ s in 𝓝[≠] 0, γ s ∈ H)
     (t : ℝ) : expUnit (t • D) ∈ H := by
   obtain ⟨Z, hZ0, hZ, hexp⟩ := exists_hasDerivAt_exp_eq (by simp [h1]) hγ
   refine expUnit_smul_mem_of_tendsto hH (l := 𝓝[≠] 0) (A := Z) (c := fun s ↦ s⁻¹) ?_ ?_ ?_ t
@@ -376,13 +375,13 @@ theorem expUnit_mem_of_mem_lieAlgebra {X : 𝔸} (hX : X ∈ H.lieAlgebra) : exp
 filter on which `A i → 0` and `c i • A i → Y`, then `Y` lies in the Lie algebra of `H`. -/
 theorem mem_lieAlgebra_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {A : ι → 𝔸} {c : ι → ℝ}
     {Y : 𝔸} (hA : Tendsto A l (𝓝 0)) (hc : Tendsto (fun i ↦ c i • A i) l (𝓝 Y))
-    (hmem : ∀ᶠ (i : ι) in l, expUnit (A i) ∈ H) : Y ∈ H.lieAlgebra :=
+    (hmem : ∀ᶠ i in l, expUnit (A i) ∈ H) : Y ∈ H.lieAlgebra :=
   Subgroup.expUnit_smul_mem_of_tendsto (H := H.toSubgroup) H.isClosed' hA hc hmem
 
 /-- The derivative at `0` of a curve in `H` through `1` lies in the Lie algebra of `H`
 (`Subgroup.expUnit_smul_mem_of_hasDerivAt`). -/
 theorem mem_lieAlgebra_of_hasDerivAt {γ : ℝ → 𝔸ˣ} {D : 𝔸} (h1 : γ 0 = 1)
-    (hγ : HasDerivAt (fun s ↦ (γ s : 𝔸)) D 0) (hmem : ∀ᶠ (s : ℝ) in 𝓝[≠] 0, γ s ∈ H) :
+    (hγ : HasDerivAt (fun s ↦ (γ s : 𝔸)) D 0) (hmem : ∀ᶠ s in 𝓝[≠] 0, γ s ∈ H) :
     D ∈ H.lieAlgebra :=
   Subgroup.expUnit_smul_mem_of_hasDerivAt (H := H.toSubgroup) H.isClosed' h1 hγ hmem
 

@@ -3,11 +3,15 @@ module
 
 public import PolyhedralBilliards
 
+#check @PolyhedralBilliards.theorem_1_2_flat_cone
+#print axioms PolyhedralBilliards.theorem_1_2_flat_cone
+#check @PolyhedralBilliards.theorem_1_3_billiards
+#print axioms PolyhedralBilliards.theorem_1_3_billiards
+#check @PolyhedralBilliards.theorem_1_4_interval_gas
+#print axioms PolyhedralBilliards.theorem_1_4_interval_gas
+#check @PolyhedralBilliards.corollary_1_5_diatomic_gas
+#print axioms PolyhedralBilliards.corollary_1_5_diatomic_gas
+#check @PolyhedralBilliards.theorem_1_6_ring_gas
+#print axioms PolyhedralBilliards.theorem_1_6_ring_gas
 #check @PolyhedralBilliards.theorem_5_3_reflection_density
 #print axioms PolyhedralBilliards.theorem_5_3_reflection_density
-#check @PolyhedralBilliards.theorem_1_4_interval_reflection_group_classification
-#print axioms PolyhedralBilliards.theorem_1_4_interval_reflection_group_classification
-#check @PolyhedralBilliards.corollary_1_5_diatomic_reflection_group_dense
-#print axioms PolyhedralBilliards.corollary_1_5_diatomic_reflection_group_dense
-#check @PolyhedralBilliards.theorem_1_6_ring_reflection_group_classification
-#print axioms PolyhedralBilliards.theorem_1_6_ring_reflection_group_classification

@@ -11,97 +11,20 @@ public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
 public import Mathlib.Topology.MetricSpace.Basic
 public import Mathlib.Topology.Connected.Basic
+public import Mathlib.Analysis.Convex.Topology
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Measure.Prod
 
 /-!
-# Registry Challenge: Weak Mixing Equals Ergodicity for Bounded Polyhedral Billiards in Every Dimension, Classifying 1D Hard-Point Gases
+# Theorem 1.3. Spectral classification and weak mixing for polyhedral billiards
 
-Self-contained challenge statements for four headline results of Version 1 of the paper:
-1. `PolyhedralBilliards.theorem_5_3_reflection_density` (Theorem 5.3, unconditional).
-2. `PolyhedralBilliards.theorem_1_4_interval_reflection_group_classification` (Theorem 1.4
-   reflection-group density and exact classification on `[0, 1]`, `N ≥ 3`, given Coxeter's
-   classification of finite irreducible reflection groups in `O(d)` for `d ≥ 3`).
-3. `PolyhedralBilliards.corollary_1_5_diatomic_reflection_group_dense` (Corollary 1.5
-   reflection-group density for alternating diatomic gases on `[0, 1]`, `N ≥ 3`, given Coxeter's
-   classification).
-4. `PolyhedralBilliards.theorem_1_6_ring_reflection_group_classification` (Theorem 1.6
-   reflection-group density and exact classification on `S^1`, `N ≥ 4`, given Coxeter's
-   classification).
-
-All definitions appear verbatim in the same order as in `PolyhedralBilliards/ChallengeDefs.lean`.
+The only comparison target is the theorem at the end. Its definitions appear
+in the same order as in the library.
 -/
 
 @[expose] public section
-
-namespace HardPointRoots
-
-/-- Exact element `a + b * √5` in `ℤ[√5]`. -/
-structure Z5 where
-  a : Int
-  b : Int
-  deriving DecidableEq, Repr
-
-namespace Z5
-
-def neg (x : Z5) : Z5 := ⟨-x.a, -x.b⟩
-def scale (k : Int) (x : Z5) : Z5 := ⟨k * x.a, k * x.b⟩
-
-instance : Neg Z5 := ⟨neg⟩
-
-end Z5
-
-abbrev Vec3 := Z5 × Z5 × Z5
-abbrev Vec4 := Z5 × Z5 × Z5 × Z5
-
-def z0 : Z5 := ⟨0, 0⟩
-def z2 : Z5 := ⟨2, 0⟩
-def z4 : Z5 := ⟨4, 0⟩
-def zPhi2    : Z5 := ⟨1, 1⟩
-def zInvPhi2 : Z5 := ⟨-1, 1⟩
-
-def signs2 : List Int := [1, -1]
-
-def h3RootsList : List Vec3 :=
-  let t1 : List Vec3 :=
-    [ (z4, z0, z0), (-z4, z0, z0),
-      (z0, z4, z0), (z0, -z4, z0),
-      (z0, z0, z4), (z0, z0, -z4) ]
-  let t2 : List Vec3 :=
-    signs2.flatMap fun s1 =>
-    signs2.flatMap fun s2 =>
-    signs2.flatMap fun s3 =>
-      let a := Z5.scale s1 z2
-      let b := Z5.scale s2 zPhi2
-      let c := Z5.scale s3 zInvPhi2
-      [ (a, b, c), (b, c, a), (c, a, b) ]
-  t1 ++ t2
-
-def h4RootsList : List Vec4 :=
-  let t1 : List Vec4 :=
-    [ (z4, z0, z0, z0), (-z4, z0, z0, z0),
-      (z0, z4, z0, z0), (z0, -z4, z0, z0),
-      (z0, z0, z4, z0), (z0, z0, -z4, z0),
-      (z0, z0, z0, z4), (z0, z0, z0, -z4) ]
-  let t2 : List Vec4 :=
-    signs2.flatMap fun s1 =>
-    signs2.flatMap fun s2 =>
-    signs2.flatMap fun s3 =>
-    signs2.flatMap fun s4 =>
-      [ (Z5.scale s1 z2, Z5.scale s2 z2, Z5.scale s3 z2, Z5.scale s4 z2) ]
-  let t3 : List Vec4 :=
-    signs2.flatMap fun s1 =>
-    signs2.flatMap fun s2 =>
-    signs2.flatMap fun s3 =>
-      let a := Z5.scale s1 z2
-      let b := Z5.scale s2 zPhi2
-      let c := Z5.scale s3 zInvPhi2
-      [ (z0, a, b, c), (z0, b, c, a), (z0, c, a, b),
-        (a, z0, c, b), (a, b, z0, c), (a, c, b, z0),
-        (b, z0, a, c), (b, a, c, z0), (b, c, z0, a),
-        (c, z0, b, a), (c, a, z0, b), (c, b, a, z0) ]
-  t1 ++ t2 ++ t3
-
-end HardPointRoots
-
 
 namespace PolyhedralBilliards
 
@@ -124,7 +47,7 @@ def orthSubgroup (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
   inv_mem' {a} ha x :=
     (ha (a⁻¹.val x)).symm.trans (congrArg norm (ContinuousLinearMap.ext_iff.mp a.val_inv x))
 
-/-- `O(E)` is closed in `(E →L[ℝ] E)ˣ`. -/
+/-- For a real inner product space `E`, `O(E)` is closed in `(E →L[ℝ] E)ˣ`. -/
 lemma isClosed_orthSubgroup (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] :
     IsClosed (orthSubgroup E : Set (E →L[ℝ] E)ˣ) :=
   have heq : (⋂ x : E, { u : (E →L[ℝ] E)ˣ | ‖u.val x‖ = ‖x‖ }) = (orthSubgroup E : Set (E →L[ℝ] E)ˣ) :=
@@ -189,85 +112,6 @@ def ActsIrreducibly (Γ : Subgroup (OrthGroup E)) : Prop :=
 
 end OrthGroupDefs
 
-/-- Positive mass tuple `(m_1, ..., m_N) ∈ ℝ_{>0}^N`. -/
-structure MassTuple (N : ℕ) where
-  m : Fin N → ℝ
-  pos : ∀ k : Fin N, 0 < m k
-
-/-- Positive-scalar proportionality of two real tuples (positivity of masses is supplied separately by `MassTuple.pos`). -/
-def MassProportional {N : ℕ} (m₁ m₂ : Fin N → ℝ) : Prop :=
-  ∃ c : ℝ, 0 < c ∧ ∀ k : Fin N, m₂ k = c * m₁ k
-
-/-- Two mass tuples are proportional up to positive scaling and cyclic permutation on `Fin N`. -/
-def MassCyclicProportional {N : ℕ} (m₁ m₂ : Fin N → ℝ) : Prop :=
-  ∃ (shift : Fin N) (c : ℝ), 0 < c ∧ ∀ k : Fin N, m₂ k = c * m₁ (k + shift)
-
-/-- Golden ratio `φ = (1 + √5) / 2`. -/
-noncomputable def goldenPhi : ℝ := (1 + Real.sqrt 5) / 2
-
-/-- Standard basis vector `e_k` in `EuclideanVec N`. -/
-noncomputable def stdBasisVec {N : ℕ} (k : Fin N) : EuclideanVec N :=
-  EuclideanSpace.single k (1 : ℝ)
-
-/-- The mass-weighted `[0, 1]` hard-point gas simplex `Q(m_1, ..., m_N) ⊂ ℝ^N`. -/
-def intervalSimplex {N : ℕ} (M : MassTuple N) : Set (EuclideanVec N) :=
-  { y | (∀ k : Fin N, 0 ≤ y k / Real.sqrt (M.m k)) ∧
-        (∀ k : Fin N, y k / Real.sqrt (M.m k) ≤ 1) ∧
-        (∀ (k : Fin N) (hk : k.val + 1 < N),
-          y k / Real.sqrt (M.m k) ≤ y ⟨k.val + 1, hk⟩ / Real.sqrt (M.m ⟨k.val + 1, hk⟩)) }
-
-/-- The two `F_4` exceptional mass tuples for `N = 4` on `[0, 1]`. -/
-def f4IntervalTuples : List (Fin 4 → ℝ) :=
-  [ ![6, 2, 1, 3], ![3, 1, 2, 6] ]
-
-/-- The ten `H_4` exceptional mass tuples for `N = 4` on `[0, 1]` (Theorem 1.4(b), five
-    `Gal(ℚ(√5)/ℚ)`-conjugate pairs). -/
-noncomputable def h4IntervalTuples : List (Fin 4 → ℝ) :=
-  let s := Real.sqrt 5
-  [ ![1, 1/3, 7/6 - s/2, 7/2 - 3*s/2],
-    ![1, 1/3, 7/6 + s/2, 7/2 + 3*s/2],
-    ![1, 1 - 2*s/5, 5/2 - 11*s/10, 47/2 - 21*s/2],
-    ![1, 1 + 2*s/5, 5/2 + 11*s/10, 47/2 + 21*s/2],
-    ![1, 1 - 2*s/5, 5/2 - 11*s/10, 3/2 - s/2],
-    ![1, 1 + 2*s/5, 5/2 + 11*s/10, 3/2 + s/2],
-    ![1, 1 - 2*s/5, 1/2 - s/10, 3/2 + s/2],
-    ![1, 1 + 2*s/5, 1/2 + s/10, 3/2 - s/2],
-    ![1, 1 - 2*s/5, 1/2 - s/10, 7/2 - 3*s/2],
-    ![1, 1 + 2*s/5, 1/2 + s/10, 7/2 + 3*s/2] ]
-
-/-- Exact list of exceptional mass tuples on `[0, 1]` (Theorem 1.4(a)–(b)). -/
-def IsExceptionalIntervalMass (N : ℕ) (m : Fin N → ℝ) : Prop :=
-  MassProportional (fun _ => (1 : ℝ)) m ∨
-  ∃ h4 : N = 4, ∃ t ∈ f4IntervalTuples ++ h4IntervalTuples,
-    MassProportional t (fun i : Fin 4 => m (i.cast h4.symm))
-
-/-- Alternating diatomic mass tuple `(m, M, m, M, ...)` with `m ≠ M` (Corollary 1.5). -/
-def IsAlternatingDiatomic {N : ℕ} (m : Fin N → ℝ) : Prop :=
-  ∃ a b : ℝ, a ≠ b ∧ ∀ k : Fin N, m k = if k.val % 2 = 0 then a else b
-
-/-- Center-of-mass relative hyperplane `H_0 = { y ∈ ℝ^N : ∑ √(m_k) y_k = 0 }` for the ring `S^1`. -/
-noncomputable def RelativeHyperplane {N : ℕ} (M : MassTuple N) :
-    Submodule ℝ (EuclideanVec N) :=
-  (ℝ ∙ (WithLp.toLp 2 (fun k : Fin N => Real.sqrt (M.m k))))ᗮ
-
-/-- Collision hyperplane normals `n_k ∈ H_0` (`k ∈ Fin N`) for the ring `S^1` (§6.3); unit vectors for `N ≥ 2` (zero when `N = 1`). -/
-noncomputable def ringNormalAmbient {N : ℕ} (hN : 1 ≤ N) (M : MassTuple N) (k : Fin N) :
-    EuclideanVec N :=
-  let k1 : Fin N := ⟨(k.val + 1) % N, Nat.mod_lt _ (Nat.lt_of_lt_of_le Nat.zero_lt_one hN)⟩
-  (Real.sqrt (M.m k + M.m k1))⁻¹ •
-    ((-Real.sqrt (M.m k1)) • stdBasisVec k + (Real.sqrt (M.m k)) • stdBasisVec k1)
-
-/-- Exact list of exceptional mass tuples on the ring `S^1` (Theorem 1.6(a)–(c)). -/
-def IsExceptionalRingMass (N : ℕ) (m : Fin N → ℝ) : Prop :=
-  MassProportional (fun _ => (1 : ℝ)) m ∨
-  (∃ h4 : N = 4,
-    MassCyclicProportional ![1, goldenPhi ^ 3, goldenPhi ^ 3, goldenPhi ^ 3]
-      (fun i : Fin 4 => m (i.cast h4.symm))) ∨
-  (∃ h5 : N = 5,
-    MassCyclicProportional ![1, goldenPhi ^ 3, goldenPhi ^ 3, goldenPhi ^ 3, goldenPhi ^ 3]
-      (fun i : Fin 5 => m (i.cast h5.symm)))
-
-
 /-- Bounded Euclidean polytope `Q ⊂ ℝ^d` (`d ≥ 2`) with connected nonempty interior (§1.2):
     compact finite union of closed `d`-simplices with `Q = closure (interior Q)` and
     connected nonempty `interior Q`. -/
@@ -295,159 +139,364 @@ noncomputable def facetReflectionGroup {d : ℕ} {hd : 2 ≤ d} (Q : BoundedPoly
     Subgroup (OrthGroup (EuclideanVec d)) :=
   reflectionSubgroup { n : EuclideanVec d | IsAmbientFacetNormal Q n } (fun _ hn => hn.1)
 
+/-! ## Billiard Flow of a Bounded Polytope (Theorem 1.3) -/
 
-/-- Real embedding of `Z5 = ℤ[√5]` into `ℝ`: `⟨a, b⟩ ↦ a + b * √5`. -/
-noncomputable def z5ToReal (z : HardPointRoots.Z5) : ℝ :=
-  (z.a : ℝ) + (z.b : ℝ) * Real.sqrt 5
+section BilliardFlowDefs
 
-/-- Real unit vector in `ℝ^3` from a scaled root in `4 Φ(H_3) ⊂ ℤ[√5]^3`. -/
-noncomputable def h3VecToReal (v : HardPointRoots.Vec3) : EuclideanVec 3 :=
-  WithLp.toLp 2 ![z5ToReal v.1 / 4, z5ToReal v.2.1 / 4, z5ToReal v.2.2 / 4]
+open scoped ENNReal
+open MeasureTheory
 
-/-- Real unit vector in `ℝ^4` from a scaled root in `4 Φ(H_4) ⊂ ℤ[√5]^4`. -/
-noncomputable def h4VecToReal (v : HardPointRoots.Vec4) : EuclideanVec 4 :=
-  WithLp.toLp 2
-    ![z5ToReal v.1 / 4, z5ToReal v.2.1 / 4, z5ToReal v.2.2.1 / 4, z5ToReal v.2.2.2 / 4]
+/-! ### Rotations of the sphere and the normalized sphere measure -/
 
-/-- Standard unit root system `Φ(H_3) ⊂ S^2` (30 vertices of the icosidodecahedron). -/
-def H3UnitRoots : Set (EuclideanVec 3) :=
-  { w | ∃ v ∈ HardPointRoots.h3RootsList, w = h3VecToReal v }
+section OrthGroupExtra
 
-/-- Standard unit root system `Φ(H_4) ⊂ S^3` (120 vertices of the 600-cell). -/
-def H4UnitRoots : Set (EuclideanVec 4) :=
-  { w | ∃ v ∈ HardPointRoots.h4RootsList, w = h4VecToReal v }
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- There exists a finite set `Φ ⊂ ℝ^d \ {0}` with integer Cartan pairings
-    `2 ⟨α, β⟩ / ⟨α, α⟩ ∈ ℤ` and squared-length ratios in `{1, 2, 1/2}` whose lines cover every
-    unit reflection normal of `W`. -/
-def PreservesRankGe3CrystallographicRoots {d : ℕ} (W : Subgroup (OrthGroup (EuclideanVec d))) :
-    Prop :=
-  ∃ (Φ : Set (EuclideanVec d)),
-    Φ.Finite ∧
-    (∀ α ∈ Φ, α ≠ 0) ∧
-    (∀ α ∈ Φ, ∀ β ∈ Φ,
-      (∃ n : ℤ, 2 * ⟪α, β⟫_ℝ = (n : ℝ) * ⟪α, α⟫_ℝ) ∧
-      (⟪α, α⟫_ℝ = ⟪β, β⟫_ℝ ∨ ⟪α, α⟫_ℝ = 2 * ⟪β, β⟫_ℝ ∨ 2 * ⟪α, α⟫_ℝ = ⟪β, β⟫_ℝ)) ∧
-    (∀ u : EuclideanVec d, ∀ hu : ‖u‖ = 1, reflOrth u hu ∈ W →
-      ∃ α ∈ Φ, ∃ c : ℝ, c ≠ 0 ∧ α = c • u)
+/-- Convert `g : OrthGroup E` to a `LinearIsometryEquiv ℝ E E`. -/
+def orthToLinearIsometryEquiv (g : OrthGroup E) : E ≃ₗᵢ[ℝ] E where
+  toLinearEquiv :=
+    { toFun := g.1.val
+      invFun := g.1⁻¹.val
+      map_add' := g.1.val.map_add
+      map_smul' := g.1.val.map_smul
+      left_inv := fun x => by change (g.1⁻¹ * g.1).val x = x; simp
+      right_inv := fun x => by change (g.1 * g.1⁻¹).val x = x; simp }
+  norm_map' := g.2
 
-/-- A reflection subgroup `W ≤ O(ℝ^d)` has its reflection normals conjugate into `H3UnitRoots`
-    (`d = 3`) or `H4UnitRoots` (`d = 4`). -/
-def ConjugateIntoH3 (W : Subgroup (OrthGroup (EuclideanVec 3))) : Prop :=
-  ∃ g : OrthGroup (EuclideanVec 3),
-    ∀ u : EuclideanVec 3, ∀ hu : ‖u‖ = 1, reflOrth u hu ∈ W →
-      orthApply g u ∈ H3UnitRoots
+/-- Restriction of `g : OrthGroup E` to the unit sphere `S(E)`. -/
+def orthSphereMap (g : OrthGroup E) (v : Metric.sphere (0 : E) 1) : Metric.sphere (0 : E) 1 :=
+  ⟨orthApply g v.1,
+   mem_sphere_zero_iff_norm.mpr ((g.2 v.1).trans (mem_sphere_zero_iff_norm.mp v.2))⟩
 
-def ConjugateIntoH4 (W : Subgroup (OrthGroup (EuclideanVec 4))) : Prop :=
-  ∃ g : OrthGroup (EuclideanVec 4),
-    ∀ u : EuclideanVec 4, ∀ hu : ‖u‖ = 1, reflOrth u hu ∈ W →
-      orthApply g u ∈ H4UnitRoots
+/-- Normalized surface probability measure `σ` on `S^{d-1} ⊂ ℝ^d` (for `d ≥ 1`; zero when `d = 0`). -/
+noncomputable def sphereProbMeasure (d : ℕ) : Measure (Metric.sphere (0 : EuclideanVec d) 1) :=
+  ((volume : Measure (EuclideanVec d)).toSphere Set.univ)⁻¹ •
+    (volume : Measure (EuclideanVec d)).toSphere
 
-/-- **Consequence of Coxeter's Classification of Finite Irreducible Reflection Groups in `O(d)`, `d ≥ 3`**
-    (Coxeter 1934, Ann. of Math. 35, 588–621; Coxeter 1935, J. London Math. Soc. s1-10, 21–25;
-    Bourbaki 2002, Ch. VI §1.3 & §4.2; Humphreys 1990, §2.7–2.10):
-    For every finite irreducible reflection subgroup `W ≤ O(ℝ^d)` (`d ≥ 3`), either:
-    (i) there exists a finite set `Φ ⊂ ℝ^d \ {0}` with integer Cartan pairings
-        `2⟨α, β⟩ / ⟨α, α⟩ ∈ ℤ` and squared-length ratios in `{1, 2, 1/2}` whose lines cover every
-        unit reflection normal of `W`; or
-    (ii) `d = 3` (resp. `d = 4`) and an orthogonal map sends every unit reflection normal of `W`
-         into the 30-element `H3UnitRoots` (resp. 120-element `H4UnitRoots`) set. -/
-def CoxeterClassificationHypothesis : Prop :=
-  ∀ (d : ℕ) (_hd : 3 ≤ d) (S : Set (EuclideanVec d)) (hS : ∀ u ∈ S, ‖u‖ = 1),
-    let W := reflectionSubgroup S hS
-    Set.Finite (W : Set (OrthGroup (EuclideanVec d))) →
-    ActsIrreducibly W →
-    PreservesRankGe3CrystallographicRoots W ∨
-    (∃ h3 : d = 3, ConjugateIntoH3 (h3 ▸ W)) ∨
-    (∃ h4 : d = 4, ConjugateIntoH4 (h4 ▸ W))
+/-- `Γ`-invariance predicate on `L^2(S^{d-1}, σ)` (functions invariant under `g ∈ Γ` a.e.). -/
+def IsSphereInvariant {d : ℕ} (Γ : Subgroup (OrthGroup (EuclideanVec d)))
+    (c : Lp ℂ 2 (sphereProbMeasure d)) : Prop :=
+  ∀ g ∈ Γ, ∀ᵐ v ∂(sphereProbMeasure d), c (orthSphereMap g v) = c v
 
+end OrthGroupExtra
 
-/-- Collision hyperplane normals of the `N`-particle ring hard-point gas inside the
-    center-of-mass relative hyperplane `H_0 = { y ∈ ℝ^N : ∑ √(m_k) y_k = 0 }`
-    (unit vectors for `N ≥ 2`). -/
-def ringNormalSet {N : ℕ} (hN : 1 ≤ N) (M : MassTuple N) : Set (RelativeHyperplane M) :=
-  { v | ∃ k : Fin N, v.1 = ringNormalAmbient hN M k }
+/-! ### Measure-preserving flows, ergodicity, weak mixing, and Koopman eigenspaces -/
 
+/-- A measure-preserving flow `T : ℝ → X → X` on a probability space `(X, μ)`. -/
+structure MeasurePreservingFlow (X : Type*) [MeasurableSpace X] (μ : Measure X)
+    [IsProbabilityMeasure μ] where
+  flow : ℝ → X → X
+  measurable_flow : ∀ t : ℝ, Measurable (flow t)
+  measurePreserving : ∀ t : ℝ, MeasurePreserving (flow t) μ μ
+  flow_zero : ∀ x : X, flow 0 x = x
+  flow_add : ∀ s t : ℝ, (fun x => flow (s + t) x) =ᵐ[μ] (fun x => flow s (flow t x))
 
-/-! ## Compared Headline Statements -/
+namespace MeasurePreservingFlow
 
-/-- **Theorem 5.3 (`thm:reflection-density`, Section 5.2):**
-    Unconditional (no external hypotheses): for every finite-dimensional real inner product space
-    `E` with `dim E ≥ 2` and every subset `S ⊆ S(E)` of unit vectors, the hyperplane reflection
-    subgroup `Γ = ⟨r_u : u ∈ S⟩ ≤ O(E)` is dense in `O(E)` if and only if `Γ` is infinite and
-    acts irreducibly on `E`. -/
-theorem theorem_5_3_reflection_density
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    (hdim : 2 ≤ Module.finrank ℝ E)
-    (S : Set E) (hS : ∀ u ∈ S, ‖u‖ = 1) :
-    Dense (reflectionSubgroup S hS : Set (OrthGroup E)) ↔
-      Set.Infinite (reflectionSubgroup S hS : Set (OrthGroup E)) ∧
-      ActsIrreducibly (reflectionSubgroup S hS) := by
-  sorry
+variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure μ]
 
-/-- **Theorem 1.4 (Reflection-group density and exact classification on `[0, 1]`, `N ≥ 3`):**
-    Assuming `CoxeterClassificationHypothesis` (Coxeter 1934/1935; Bourbaki Ch. 4–6; Humphreys
-    1990), for every `N ≥ 3` and every positive mass tuple `M : MassTuple N`:
-    (1) `intervalSimplex M ⊂ ℝ^N` is realized by a `BoundedPolytope N`;
-    (2) for every `BoundedPolytope N` with carrier `intervalSimplex M`, its ambient
-        facet-reflection group `facetReflectionGroup Q ≤ O(ℝ^N)` acts irreducibly on `ℝ^N`,
-        is dense in `O(ℝ^N)` if and only if `M.m` is not an exceptional interval mass tuple
-        (`IsExceptionalIntervalMass N M.m`), and is infinite if and only if `M.m` is not
-        exceptional. -/
-theorem theorem_1_4_interval_reflection_group_classification
-    (hCox : CoxeterClassificationHypothesis)
-    {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) :
-    (∃ Q : BoundedPolytope N (Nat.le_of_succ_le hN), Q.carrier = intervalSimplex M) ∧
-    ∀ (Q : BoundedPolytope N (Nat.le_of_succ_le hN)),
-      Q.carrier = intervalSimplex M →
-      ActsIrreducibly (facetReflectionGroup Q) ∧
-      (Dense (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec N))) ↔
-        ¬ IsExceptionalIntervalMass N M.m) ∧
-      (Set.Infinite (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec N))) ↔
-        ¬ IsExceptionalIntervalMass N M.m) := by
-  sorry
+/-- The product flow `(t, (x, y)) ↦ (T_t x, T_t y)` on `(X × X, μ ⊗ μ)`. -/
+def prodSelf (Φ : MeasurePreservingFlow X μ) : MeasurePreservingFlow (X × X) (μ.prod μ) where
+  flow t p := (Φ.flow t p.1, Φ.flow t p.2)
+  measurable_flow t := (Φ.measurable_flow t).prodMap (Φ.measurable_flow t)
+  measurePreserving t := (Φ.measurePreserving t).prod (Φ.measurePreserving t)
+  flow_zero p := Prod.ext (Φ.flow_zero p.1) (Φ.flow_zero p.2)
+  flow_add s t := by
+    have h1 := Measure.quasiMeasurePreserving_fst (μ := μ) (ν := μ) |>.ae (Φ.flow_add s t)
+    have h2 := Measure.quasiMeasurePreserving_snd (μ := μ) (ν := μ) |>.ae (Φ.flow_add s t)
+    filter_upwards [h1, h2] with p hp1 hp2
+    exact Prod.ext hp1 hp2
 
-/-- **Corollary 1.5 (Alternating diatomic hard-point gas reflection-group density, `N ≥ 3`):**
-    Assuming `CoxeterClassificationHypothesis`, for every `N ≥ 3` and every alternating diatomic
-    positive mass tuple `M : MassTuple N` (`IsAlternatingDiatomic M.m`):
-    (1) `intervalSimplex M` is realized by a `BoundedPolytope N`;
-    (2) for every `BoundedPolytope N` with carrier `intervalSimplex M`, its ambient
-        facet-reflection group `facetReflectionGroup Q` is dense in `O(ℝ^N)`, infinite, and
-        irreducible on `ℝ^N`. -/
-theorem corollary_1_5_diatomic_reflection_group_dense
-    (hCox : CoxeterClassificationHypothesis)
-    {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) (hdiat : IsAlternatingDiatomic M.m) :
-    (∃ Q : BoundedPolytope N (Nat.le_of_succ_le hN), Q.carrier = intervalSimplex M) ∧
-    ∀ (Q : BoundedPolytope N (Nat.le_of_succ_le hN)),
-      Q.carrier = intervalSimplex M →
-      Dense (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec N))) ∧
-      Set.Infinite (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec N))) ∧
-      ActsIrreducibly (facetReflectionGroup Q) := by
-  sorry
+/-- Ergodicity of a measure-preserving flow `Φ` on `(X, μ)`. -/
+def IsErgodic (Φ : MeasurePreservingFlow X μ) : Prop :=
+  ∀ A : Set X, MeasurableSet A → (∀ t : ℝ, (Φ.flow t ⁻¹' A : Set X) =ᵐ[μ] A) →
+    μ A = 0 ∨ μ Aᶜ = 0
 
-/-- **Theorem 1.6 (Reflection-group density and exact classification on the ring `S^1`, `N ≥ 4`):**
-    Assuming `CoxeterClassificationHypothesis`, for every `N ≥ 4` and every positive mass tuple
-    `M : MassTuple N`:
-    (1) every ring collision normal `ringNormalAmbient` lies in `RelativeHyperplane M` and has
-        unit Euclidean norm;
-    (2) the ring reflection group `W = reflectionSubgroup (ringNormalSet _ M) hS ≤ O(RelativeHyperplane M)`
-        acts irreducibly on `RelativeHyperplane M`, is dense in `O(RelativeHyperplane M)` if and
-        only if `M.m` is not an exceptional ring mass tuple (`IsExceptionalRingMass N M.m`),
-        and is infinite if and only if `M.m` is not exceptional. -/
-theorem theorem_1_6_ring_reflection_group_classification
-    (hCox : CoxeterClassificationHypothesis)
-    {N : ℕ} (hN : 4 ≤ N) (M : MassTuple N) :
-    let hN1 : 1 ≤ N :=
-      Nat.le_trans (Nat.le_succ 1) (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hN))
-    (∀ k : Fin N, ringNormalAmbient hN1 M k ∈ RelativeHyperplane M ∧
-      ‖ringNormalAmbient hN1 M k‖ = 1) ∧
-    ∀ (hS : ∀ u ∈ ringNormalSet hN1 M, ‖u‖ = 1),
-      let W := reflectionSubgroup (ringNormalSet hN1 M) hS
-      ActsIrreducibly W ∧
-      (Dense (W : Set (OrthGroup (RelativeHyperplane M))) ↔ ¬ IsExceptionalRingMass N M.m) ∧
-      (Set.Infinite (W : Set (OrthGroup (RelativeHyperplane M))) ↔ ¬ IsExceptionalRingMass N M.m) := by
+/-- Weak mixing of a measure-preserving flow `Φ`: ergodicity of `Φ × Φ` on `(X × X, μ ⊗ μ)`. -/
+def IsWeaklyMixing (Φ : MeasurePreservingFlow X μ) : Prop :=
+  Φ.prodSelf.IsErgodic
+
+/-- The Koopman linear isometry `(U_t f)(x) = f(T_t x)` on `L^2(X, μ; ℂ)`. -/
+noncomputable def koopmanIsometry (Φ : MeasurePreservingFlow X μ) (t : ℝ) :
+    Lp ℂ 2 μ →ₗᵢ[ℂ] Lp ℂ 2 μ where
+  toFun := Lp.compMeasurePreserving (Φ.flow t) (Φ.measurePreserving t)
+  map_add' f g := (Lp.compMeasurePreserving (Φ.flow t) (Φ.measurePreserving t)).map_add f g
+  map_smul' c f := by
+    apply Lp.ext
+    filter_upwards [Lp.coeFn_compMeasurePreserving (c • f) (Φ.measurePreserving t),
+      Lp.coeFn_smul c (Lp.compMeasurePreserving (Φ.flow t) (Φ.measurePreserving t) f),
+      (Φ.measurePreserving t).quasiMeasurePreserving.ae (Lp.coeFn_smul c f),
+      Lp.coeFn_compMeasurePreserving f (Φ.measurePreserving t)] with x h1 h2 h3 h4
+    simp only [RingHom.id_apply, Pi.smul_apply, Function.comp_apply] at h1 h2 h3 h4 ⊢
+    rw [h1, h2, h3, h4]
+  norm_map' f := Lp.norm_compMeasurePreserving f (Φ.measurePreserving t)
+
+/-- The Koopman bounded linear operator `(U_t f)(x) = f(T_t x)` on `L^2(X, μ; ℂ)`. -/
+noncomputable def koopmanOp (Φ : MeasurePreservingFlow X μ) (t : ℝ) :
+    Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ :=
+  (Φ.koopmanIsometry t).toContinuousLinearMap
+
+/-- `L^2` eigenspace `E_λ(U) = { f ∈ L^2(μ) : ∀ t, U_t f = e^{i λ t} f }`. -/
+noncomputable def eigenspace (Φ : MeasurePreservingFlow X μ) (lam : ℝ) :
+    Submodule ℂ (Lp ℂ 2 μ) where
+  carrier := { f | ∀ t : ℝ, Φ.koopmanOp t f = Complex.exp (Complex.I * (lam : ℂ) * (t : ℂ)) • f }
+  zero_mem' t := by simp
+  add_mem' {a b} ha hb t := by rw [map_add, ha t, hb t, smul_add]
+  smul_mem' c {a} ha t := by rw [map_smul, ha t, smul_comm]
+
+end MeasurePreservingFlow
+
+/-! ### Invariant functions on the sphere -/
+
+section SphereInvariants
+
+open scoped Pointwise
+
+/-- Continuity of `orthSphereMap g` on the unit sphere of a real inner product space. -/
+lemma continuous_orthSphereMap {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (g : OrthGroup E) : Continuous (orthSphereMap g) :=
+  Continuous.subtype_mk (g.1.val.continuous.comp continuous_subtypeVal) _
+
+lemma toSphere_univ_ne_zero {d : ℕ} (hd : 1 ≤ d) :
+    (volume : Measure (EuclideanVec d)).toSphere Set.univ ≠ 0 := by
+  have : NeZero d := ⟨Nat.one_le_iff_ne_zero.mp hd⟩
+  have : Nontrivial (EuclideanVec d) := inferInstance
+  intro h0
+  exact Measure.toSphere_ne_zero (volume : Measure (EuclideanVec d))
+    (Measure.measure_univ_eq_zero.mp h0)
+
+lemma toSphere_univ_ne_top (d : ℕ) :
+    (volume : Measure (EuclideanVec d)).toSphere Set.univ ≠ ⊤ :=
+  measure_ne_top _ _
+
+/-- `sphereProbMeasure d` is a probability measure for `d ≥ 1`. -/
+lemma isProbabilityMeasure_sphereProbMeasure {d : ℕ} (hd : 1 ≤ d) :
+    IsProbabilityMeasure (sphereProbMeasure d) := by
+  constructor
+  simp only [sphereProbMeasure, smul_apply, smul_eq_mul]
+  exact ENNReal.inv_mul_cancel (toSphere_univ_ne_zero hd) (toSphere_univ_ne_top d)
+
+/-- Every orthogonal transformation preserves `sphereProbMeasure d`. -/
+theorem measurePreserving_orthSphereMap {d : ℕ} (g : OrthGroup (EuclideanVec d)) :
+    MeasurePreserving (orthSphereMap g) (sphereProbMeasure d) (sphereProbMeasure d) := by
+  refine ⟨(continuous_orthSphereMap g).measurable, ?_⟩
+  ext s hs
+  rw [Measure.map_apply (continuous_orthSphereMap g).measurable hs]
+  simp only [sphereProbMeasure, smul_apply, smul_eq_mul]
+  congr 1
+  rw [(volume : Measure (EuclideanVec d)).toSphere_apply' (hs.preimage (continuous_orthSphereMap g).measurable),
+    (volume : Measure (EuclideanVec d)).toSphere_apply' hs]
+  congr 1
+  have hpre : Set.Ioo (0 : ℝ) 1 • (Subtype.val '' (orthSphereMap g ⁻¹' s)) =
+      (orthToLinearIsometryEquiv g) ⁻¹' (Set.Ioo (0 : ℝ) 1 • (Subtype.val '' s)) := by
+    ext x
+    constructor
+    · rintro ⟨r, hr, y, ⟨v, hv, rfl⟩, rfl⟩
+      refine Set.mem_preimage.mpr
+        (Set.mem_smul.mpr ⟨r, hr, orthApply g v.1, ⟨orthSphereMap g v, hv, rfl⟩, ?_⟩)
+      change r • (orthToLinearIsometryEquiv g) v.1 = (orthToLinearIsometryEquiv g) (r • v.1)
+      exact (map_smul _ _ _).symm
+    · rintro ⟨r, hr, y, ⟨w, hw, rfl⟩, hxy⟩
+      refine Set.mem_smul.mpr ⟨r, hr, orthApply g⁻¹ w.1, ⟨orthSphereMap g⁻¹ w, ?_, rfl⟩, ?_⟩
+      · have heq : orthSphereMap g (orthSphereMap g⁻¹ w) = w :=
+          Subtype.ext ((orthToLinearIsometryEquiv g).apply_symm_apply w.1)
+        simpa [heq] using hw
+      · apply (orthToLinearIsometryEquiv g).injective
+        rw [map_smul]
+        change r • orthApply g (orthApply g⁻¹ w.1) = (orthToLinearIsometryEquiv g) x
+        have hinv : orthApply g (orthApply g⁻¹ w.1) = w.1 :=
+          (orthToLinearIsometryEquiv g).apply_symm_apply w.1
+        rw [hinv]
+        exact hxy
+  rw [hpre]
+  have hmp : MeasurePreserving (orthToLinearIsometryEquiv g) volume volume :=
+    (orthToLinearIsometryEquiv g).measurePreserving
+  have hopen_meas : NullMeasurableSet (Set.Ioo (0 : ℝ) 1 • (Subtype.val '' s)) volume := by
+    have hemb : MeasurableEmbedding
+        (Subtype.val ∘ (homeomorphUnitSphereProd (EuclideanVec d)).symm) :=
+      (MeasurableEmbedding.subtypeVal (measurableSet_singleton _).compl).comp
+        (Homeomorph.measurableEmbedding _)
+    have him : Set.Ioo (0 : ℝ) 1 • (Subtype.val '' s) =
+        (Subtype.val ∘ (homeomorphUnitSphereProd (EuclideanVec d)).symm) ''
+          (s ×ˢ Set.Iio (⟨1, Set.mem_Ioi.2 one_pos⟩ : Set.Ioi (0 : ℝ))) := by
+      ext x
+      constructor
+      · rintro ⟨r, ⟨hr0, hr1⟩, y, ⟨v, hv, rfl⟩, rfl⟩
+        exact ⟨(v, ⟨r, hr0⟩), ⟨hv, hr1⟩, rfl⟩
+      · rintro ⟨⟨v, r⟩, ⟨hv, hr1⟩, rfl⟩
+        exact Set.mem_smul.mpr ⟨r.1, ⟨r.2, hr1⟩, v.1, ⟨v, hv, rfl⟩, rfl⟩
+    rw [him]
+    exact (hemb.measurableSet_image.mpr (hs.prod measurableSet_Iio)).nullMeasurableSet
+  exact hmp.measure_preimage hopen_meas
+
+/-- The closed `ℂ`-subspace `L^2(S^{d-1}, σ)^Γ` of `Γ`-invariant functions in `L^2(S^{d-1}, σ)`. -/
+noncomputable def sphereInvariantSubspace (d : ℕ)
+    (Γ : Subgroup (OrthGroup (EuclideanVec d))) :
+    Submodule ℂ (Lp ℂ 2 (sphereProbMeasure d)) where
+  carrier := { c | IsSphereInvariant Γ c }
+  zero_mem' g _ := by
+    have h0 := Lp.coeFn_zero ℂ 2 (sphereProbMeasure d)
+    have h0g := (measurePreserving_orthSphereMap g).quasiMeasurePreserving.ae h0
+    filter_upwards [h0, h0g] with v hv1 hv2
+    simp only [Pi.zero_apply] at hv1 hv2
+    rw [hv1, hv2]
+  add_mem' {a b} ha hb g hg := by
+    have hadd := Lp.coeFn_add a b
+    have haddg := (measurePreserving_orthSphereMap g).quasiMeasurePreserving.ae hadd
+    filter_upwards [hadd, haddg, ha g hg, hb g hg] with v hv1 hv2 hva hvb
+    simp only [Pi.add_apply] at hv1 hv2
+    rw [hv1, hv2, hva, hvb]
+  smul_mem' r {a} ha g hg := by
+    have hsm := Lp.coeFn_smul r a
+    have hsmg := (measurePreserving_orthSphereMap g).quasiMeasurePreserving.ae hsm
+    filter_upwards [hsm, hsmg, ha g hg] with v hv1 hv2 hva
+    simp only [Pi.smul_apply] at hv1 hv2
+    rw [hv1, hv2, hva]
+
+end SphereInvariants
+
+/-! ### Specular billiard trajectories, phase measure, and flow map -/
+
+section SpecularBilliardFlow
+
+variable {d : ℕ} {hd : 2 ≤ d}
+
+/-- Point `x ∈ ∂Q` lying in an ambient open `(d - 1)`-facet of `Q` with outward unit normal `n`
+    and supporting hyperplane `{y | ⟨n, y⟩ = h}` (so `interior Q` lies locally on `{⟨n, y⟩ < h}`). -/
+def IsAmbientFacetPoint (Q : BoundedPolytope d hd) (x n : EuclideanVec d) (h : ℝ) : Prop :=
+  ‖n‖ = 1 ∧ x ∈ frontier Q.carrier ∧ ⟪n, x⟫_ℝ = h ∧
+  ∃ r > 0, ∀ y ∈ Metric.ball x r, y ∈ interior Q.carrier ↔ ⟪n, y⟫_ℝ < h
+
+/-- Normalized Liouville measure `dμ_Q = Vol_d(Q)⁻¹ dx dσ(v)` on `ℝ^d × S^{d-1}`,
+    supported on `interior Q.carrier × S^{d-1}`. -/
+noncomputable def billiardMeasure (Q : BoundedPolytope d hd) :
+    Measure (EuclideanVec d × Metric.sphere (0 : EuclideanVec d) 1) :=
+  ((volume (interior Q.carrier))⁻¹ • (volume.restrict (interior Q.carrier))).prod
+    (sphereProbMeasure d)
+
+theorem billiardMeasure_isProbabilityMeasure (Q : BoundedPolytope d hd) :
+    IsProbabilityMeasure (billiardMeasure Q) := by
+  have hcomp : IsCompact Q.carrier := by
+    rw [Q.carrier_eq]
+    refine Q.simplices.finite_toSet.isCompact_biUnion fun s _ => ?_
+    exact (Set.finite_range s.points).isCompact_convexHull (𝕜 := ℝ)
+  have hlt_top : volume (interior Q.carrier) < ⊤ :=
+    lt_of_le_of_lt (measure_mono interior_subset) hcomp.measure_lt_top
+  have hne_zero : volume (interior Q.carrier) ≠ 0 :=
+    isOpen_interior.measure_ne_zero volume Q.nonempty_interior
+  have : IsProbabilityMeasure
+      ((volume (interior Q.carrier))⁻¹ • (volume.restrict (interior Q.carrier))) := by
+    constructor
+    simp only [smul_apply, smul_eq_mul, Measure.restrict_apply_univ]
+    exact ENNReal.inv_mul_cancel hne_zero hlt_top.ne
+  have : IsProbabilityMeasure (sphereProbMeasure d) :=
+    isProbabilityMeasure_sphereProbMeasure (Nat.le_of_succ_le hd)
+  unfold billiardMeasure
+  infer_instance
+
+/-- Phase point `(x, v) ∈ ℝ^d × S^{d-1}`. -/
+abbrev BilliardPhase (d : ℕ) := EuclideanVec d × Metric.sphere (0 : EuclideanVec d) 1
+
+/-- A complete nonsingular specular billiard trajectory through `z = (x, v)` in `Q`,
+    indexed by its discrete collision times `time : ℤ → ℝ` (`time 0 < 0 < time 1`). -/
+structure BilliardFlightChain (Q : BoundedPolytope d hd) (z : BilliardPhase d) where
+  time : ℤ → ℝ
+  point : ℤ → EuclideanVec d
+  dir : ℤ → Metric.sphere (0 : EuclideanVec d) 1
+  normal : ℤ → EuclideanVec d
+  offset : ℤ → ℝ
+  strictMono_time : StrictMono time
+  unbounded_below : ∀ t : ℝ, ∃ k : ℤ, time k < t
+  unbounded_above : ∀ t : ℝ, ∃ k : ℤ, t < time k
+  zero_before : time 0 < 0
+  zero_after : 0 < time 1
+  on_facet : ∀ k : ℤ, IsAmbientFacetPoint Q (point k) (normal k) (offset k)
+  flight : ∀ k : ℤ, point (k + 1) = point k + (time (k + 1) - time k) • (dir k).1
+  inside : ∀ (k : ℤ) (t : ℝ), time k < t → t < time (k + 1) →
+    point k + (t - time k) • (dir k).1 ∈ interior Q.carrier
+  start_point : z.1 = point 0 + (-time 0) • (dir 0).1
+  start_dir : z.2 = dir 0
+  specular : ∀ k : ℤ,
+    (dir k).1 = orthApply (reflOrth (normal k) (on_facet k).1) (dir (k - 1)).1
+
+/-- For any `t : ℝ` and flight chain `c`, there exists a unique integer `k` with
+    `c.time k ≤ t < c.time (k + 1)`. -/
+theorem BilliardFlightChain.existsUnique_interval (Q : BoundedPolytope d hd) {z : BilliardPhase d}
+    (c : BilliardFlightChain Q z) (t : ℝ) :
+    ∃! k : ℤ, c.time k ≤ t ∧ t < c.time (k + 1) := by
+  obtain ⟨a, ha⟩ := c.unbounded_below t
+  obtain ⟨b, hb⟩ := c.unbounded_above t
+  have hab : a < b := c.strictMono_time.lt_iff_lt.mp (lt_trans ha hb)
+  let S : Finset ℤ := (Finset.Icc a b).filter (fun k => c.time k ≤ t)
+  have haS : a ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨le_rfl, hab.le⟩, ha.le⟩
+  let k : ℤ := S.max' ⟨a, haS⟩
+  have hkS : k ∈ S := Finset.max'_mem S ⟨a, haS⟩
+  have hk_icc : a ≤ k ∧ k ≤ b := Finset.mem_Icc.mp (Finset.mem_filter.mp hkS).1
+  have hk_lo : c.time k ≤ t := (Finset.mem_filter.mp hkS).2
+  have hk_lt_b : k < b := lt_of_le_of_ne hk_icc.2 (fun hkb => by linarith [hkb ▸ hk_lo])
+  have hk_hi : t < c.time (k + 1) := by
+    by_contra hle
+    push Not at hle
+    have hk1S : k + 1 ∈ S :=
+      Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr
+        ⟨hk_icc.1.trans (lt_add_one k).le, Int.add_one_le_of_lt hk_lt_b⟩, hle⟩
+    have hmax : k + 1 ≤ k := Finset.le_max' S (k + 1) hk1S
+    exact absurd hmax (lt_add_one k).not_ge
+  refine ⟨k, ⟨hk_lo, hk_hi⟩, ?_⟩
+  rintro k' ⟨hk'_lo, hk'_hi⟩
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · have hle : c.time (k' + 1) ≤ c.time k :=
+      c.strictMono_time.monotone (Int.add_one_le_of_lt hlt)
+    linarith
+  · have hle : c.time (k + 1) ≤ c.time k' :=
+      c.strictMono_time.monotone (Int.add_one_le_of_lt hgt)
+    linarith
+
+/-- Position and velocity along a flight chain `c` at time `t : ℝ`. -/
+noncomputable def BilliardFlightChain.eval (Q : BoundedPolytope d hd) {z : BilliardPhase d}
+    (c : BilliardFlightChain Q z) (t : ℝ) : BilliardPhase d :=
+  let k : ℤ := Classical.choose (c.existsUnique_interval Q t).exists
+  (c.point k + (t - c.time k) • (c.dir k).1, c.dir k)
+
+/-- Set of regular phase points admitting a complete nonsingular specular trajectory. -/
+def RegularBilliardSet (Q : BoundedPolytope d hd) : Set (BilliardPhase d) :=
+  { z | Nonempty (BilliardFlightChain Q z) }
+
+/-- Canonical specular billiard flow `Φ_t(z)` on `BilliardPhase d`: follows the unique
+    flight chain on `RegularBilliardSet Q` (and fixes singular points off it). -/
+noncomputable def billiardFlowMap (Q : BoundedPolytope d hd) (t : ℝ) (z : BilliardPhase d) :
+    BilliardPhase d := by
+  classical
+  exact if h : Nonempty (BilliardFlightChain Q z) then
+    (Classical.choice h).eval Q t
+  else z
+
+end SpecularBilliardFlow
+
+end BilliardFlowDefs
+
+open MeasureTheory
+/-- Theorem 1.3. In dimension at least two, the table is a finite union of closed
+    full-dimensional simplices equal to the closure of its connected nonempty interior.
+    Both conclusions hold without any external hypothesis. -/
+theorem theorem_1_3_billiards {d : ℕ} {hd : 2 ≤ d} (Q : BoundedPolytope d hd) :
+    letI : IsProbabilityMeasure (billiardMeasure Q) := billiardMeasure_isProbabilityMeasure Q
+    ∃ Φ_Q : MeasurePreservingFlow (BilliardPhase d) (billiardMeasure Q),
+      (∀ t : ℝ, Φ_Q.flow t =ᵐ[billiardMeasure Q] billiardFlowMap Q t) ∧
+      -- (a)
+      ((∀ lam : ℝ, lam ≠ 0 → Φ_Q.eigenspace lam = ⊥) ∧
+        (∀ g : Lp ℂ 2 (billiardMeasure Q), g ∈ Φ_Q.eigenspace 0 ↔
+          ∃ c ∈ sphereInvariantSubspace d (facetReflectionGroup Q),
+            g =ᵐ[billiardMeasure Q] fun p => c p.2) ∧
+        Nonempty (Φ_Q.eigenspace 0 ≃ₗᵢ[ℂ] sphereInvariantSubspace d (facetReflectionGroup Q))) ∧
+      -- (b)
+      ((Φ_Q.IsWeaklyMixing ↔ Φ_Q.IsErgodic) ∧
+        (Φ_Q.IsErgodic ↔ Dense (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec d)))) ∧
+        (Dense (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec d))) ↔
+          Set.Infinite (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec d))) ∧
+          ActsIrreducibly (facetReflectionGroup Q))) := by
   sorry
 
 end PolyhedralBilliards
-
 end

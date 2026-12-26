@@ -3,10 +3,7 @@
   "solution_module": "RegistrySolution",
   "definition_names": [],
   "theorem_names": [
-    "PolyhedralBilliards.theorem_5_3_reflection_density",
-    "PolyhedralBilliards.theorem_1_4_interval_reflection_group_classification",
-    "PolyhedralBilliards.corollary_1_5_diatomic_reflection_group_dense",
-    "PolyhedralBilliards.theorem_1_6_ring_reflection_group_classification"
+    "PolyhedralBilliards.theorem_1_3_billiards"
   ],
   "permitted_axioms": [
     "propext",

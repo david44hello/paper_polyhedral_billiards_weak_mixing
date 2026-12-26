@@ -5,27 +5,25 @@ public import PolyhedralBilliards.Defs
 public import PolyhedralBilliards.ExternalInputs
 public import PolyhedralBilliards.ReflectionDensity
 public import PolyhedralBilliards.SimplexPolytope
+public import PolyhedralBilliards.HaarCocycle
 public import PolyhedralBilliards.HardPointBridge
 
 /-!
-# Headline Statements
+# Reflection groups for the hard-point gas
 
-Assembles the four compared headline theorems of
-*Weak Mixing Equals Ergodicity for Bounded Polyhedral Billiards in Every Dimension,
-Classifying 1D Hard-Point Gases* (Version 1):
+The group classifications below feed into the dynamics in `MainResults.lean`.
+They use the following results and definitions.
 
 1. `theorem_5_3_reflection_density` (Theorem 5.3, unconditional; proved in `ReflectionDensity.lean`).
-2. `theorem_1_4_interval_reflection_group_classification` (reflection-group classification behind
-   Theorem 1.4 on `[0, 1]` for `N ≥ 3`, conditional on `CoxeterClassificationHypothesis`).
-3. `corollary_1_5_diatomic_reflection_group_dense` (reflection-group density behind Corollary 1.5
-   for alternating diatomic hard-point gases on `[0, 1]` for `N ≥ 3`, conditional on
-   `CoxeterClassificationHypothesis`).
-4. `theorem_1_6_ring_reflection_group_classification` (reflection-group classification behind
-   Theorem 1.6 on `S^1` for `N ≥ 4`, conditional on `CoxeterClassificationHypothesis`).
+2. `lemma_5_1_haar_cocycle` (Lemma 5.1, unconditional; proved in `HaarCocycle.lean`).
+3. `theorem_1_4_interval_reflection_group_classification` (Theorem 1.4 reflection-group density
+   and exact classification on `[0, 1]` for `N ≥ 3`, conditional on `ReflectionNormalAlternatives`).
+4. `corollary_1_5_diatomic_reflection_group_dense` (Corollary 1.5 reflection-group density for
+   alternating diatomic hard-point gases on `[0, 1]` for `N ≥ 3`, conditional on
+   `ReflectionNormalAlternatives`).
+5. `theorem_1_6_ring_reflection_group_classification` (Theorem 1.6 reflection-group density and
+   exact classification on `S^1` for `N ≥ 4`, conditional on `ReflectionNormalAlternatives`).
 
-The comments above the compared theorems name all hypotheses. All other comments of the library,
-also those at the head of a file, are short descriptions. They do not always repeat each
-hypothesis. What is proved is the Lean statement below the comment.
 -/
 
 @[expose] public section
@@ -35,7 +33,7 @@ namespace PolyhedralBilliards
 open scoped BigOperators InnerProductSpace
 
 /-- **Theorem 1.4 (Reflection-group density and exact classification on `[0, 1]`, `N ≥ 3`):**
-    Assuming `CoxeterClassificationHypothesis`, for every `N ≥ 3` and every positive mass tuple
+    Assuming `ReflectionNormalAlternatives`, for every `N ≥ 3` and every positive mass tuple
     `M : MassTuple N`:
     (1) the mass-weighted `[0, 1]` hard-point gas simplex `intervalSimplex M ⊂ ℝ^N` is realized
         by a `BoundedPolytope N`;
@@ -45,7 +43,7 @@ open scoped BigOperators InnerProductSpace
         (`IsExceptionalIntervalMass N M.m`), and is infinite if and only if `M.m` is not
         exceptional. -/
 theorem theorem_1_4_interval_reflection_group_classification
-    (hCox : CoxeterClassificationHypothesis)
+    (hCox : ReflectionNormalAlternatives)
     {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) :
     (∃ Q : BoundedPolytope N (Nat.le_of_succ_le hN), Q.carrier = intervalSimplex M) ∧
     ∀ (Q : BoundedPolytope N (Nat.le_of_succ_le hN)),
@@ -81,14 +79,14 @@ theorem theorem_1_4_interval_reflection_group_classification
   exact ⟨fun h => hinf.mp h.1, fun h => ⟨hinf.mpr h, hirr⟩⟩
 
 /-- **Corollary 1.5 (Alternating diatomic hard-point gas reflection-group density, `N ≥ 3`):**
-    Assuming `CoxeterClassificationHypothesis`, for every `N ≥ 3` and every alternating diatomic
+    Assuming `ReflectionNormalAlternatives`, for every `N ≥ 3` and every alternating diatomic
     positive mass tuple `M : MassTuple N` (`IsAlternatingDiatomic M.m`):
     (1) `intervalSimplex M` is realized by a `BoundedPolytope N`;
     (2) for every `BoundedPolytope N` with carrier `intervalSimplex M`, its ambient
         facet-reflection group `facetReflectionGroup Q` is dense in `O(ℝ^N)`, infinite, and
         irreducible on `ℝ^N`. -/
 theorem corollary_1_5_diatomic_reflection_group_dense
-    (hCox : CoxeterClassificationHypothesis)
+    (hCox : ReflectionNormalAlternatives)
     {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) (hdiat : IsAlternatingDiatomic M.m) :
     (∃ Q : BoundedPolytope N (Nat.le_of_succ_le hN), Q.carrier = intervalSimplex M) ∧
     ∀ (Q : BoundedPolytope N (Nat.le_of_succ_le hN)),
@@ -107,7 +105,7 @@ theorem corollary_1_5_diatomic_reflection_group_dense
   exact ⟨hdense.mpr hnot_exc, hinf.mpr hnot_exc, hirr⟩
 
 /-- **Theorem 1.6 (Reflection-group density and exact classification on the ring `S^1`, `N ≥ 4`):**
-    Assuming `CoxeterClassificationHypothesis`, for every `N ≥ 4` and every positive mass tuple
+    Assuming `ReflectionNormalAlternatives`, for every `N ≥ 4` and every positive mass tuple
     `M : MassTuple N`:
     (1) every ring collision normal `ringNormalAmbient` lies in the center-of-mass hyperplane
         `RelativeHyperplane M` and has unit Euclidean norm;
@@ -116,7 +114,7 @@ theorem corollary_1_5_diatomic_reflection_group_dense
         only if `M.m` is not an exceptional ring mass tuple (`IsExceptionalRingMass N M.m`),
         and is infinite if and only if `M.m` is not exceptional. -/
 theorem theorem_1_6_ring_reflection_group_classification
-    (hCox : CoxeterClassificationHypothesis)
+    (hCox : ReflectionNormalAlternatives)
     {N : ℕ} (hN : 4 ≤ N) (M : MassTuple N) :
     let hN1 : 1 ≤ N :=
       Nat.le_trans (Nat.le_succ 1) (Nat.le_trans (Nat.le_succ 2) (Nat.le_trans (Nat.le_succ 3) hN))

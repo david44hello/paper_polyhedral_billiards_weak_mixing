@@ -1,74 +1,67 @@
 <!-- LIVE-LINKS-START -->
 **Checked by two separate proof checkers: Lean 4 and nanoda. Statements compared with Comparator.**
 
-Four compared headline statements (Theorem 5.3 and the reflection-group classifications from which the paper deduces Theorem 1.4, Corollary 1.5, and Theorem 1.6 in Sections 6.2–6.3 with Theorem 5.3) are proved using only Lean's standard foundations — one unconditionally and three given an explicit classification hypothesis assembled from cited results in the literature (zero custom Lean axioms; scope exceptions for Theorems 1.2–1.3 and the continuum, simplex-reduction, and dynamical parts of Theorems 1.4–1.6 are listed below).
+All six main results of version 1 are proved using only Lean's three standard axioms, with no external results assumed.
+
+**Version 2 is only partially covered.** This proof does not cover the five new results of version 2 (Theorem 1.1 and Corollaries 1.4, 5.3, 5.5 and 5.6), including uniform distribution of almost every billiard path.
 
 | Check | What it tells the reader | Result |
 | --- | --- | --- |
-| Lean 4 | Lean's kernel checked all proofs against Lean's standard foundations | passed |
-| nanoda | an independent proof checker verified the exported kernel environment | passed |
-| Comparator | the theorems that are proved are exactly the ones we state | passed |
+| Lean 4 | Lean's kernel checked the proofs of all six main results and their supporting lemmas. | passed |
+| nanoda | An independent proof checker verified the proof exported for Theorem 1.3. | passed |
+| Comparator | The solution for Theorem 1.3 proves exactly the Lean statement in the comparison file. | passed |
 
 Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_polyhedral_billiards_weak_mixing/
 <!-- LIVE-LINKS-END -->
 
-# Lean 4 Formalization: Weak Mixing Equals Ergodicity for Bounded Polyhedral Billiards in Every Dimension, Classifying 1D Hard-Point Gases
+# Weak Mixing Equals Ergodicity for Bounded Polyhedral Billiards in Every Dimension, Classifying 1D Hard-Point Gases
+
+[Front page of this repository](https://github.com/david44hello/paper_polyhedral_billiards_weak_mixing) · [Proof guide](WHAT_TO_READ.md) · [Claim map](CLAIM_MAP.tsv)
 
 Theorem numbers as in version 1 of the paper.
 
-1 of 4 compared statements (`PolyhedralBilliards.theorem_5_3_reflection_density`) is proved unconditionally without external hypotheses, and 3 (`PolyhedralBilliards.theorem_1_4_interval_reflection_group_classification`, `PolyhedralBilliards.corollary_1_5_diatomic_reflection_group_dense`, and `PolyhedralBilliards.theorem_1_6_ring_reflection_group_classification`) are proved given one explicit hypothesis, `CoxeterClassificationHypothesis`, a consequence assembled from several cited results (Coxeter 1934/1935, Bourbaki 2002 Ch. VI §1.3 & §4.2, and Humphreys 1990 §2.7, §2.9, §2.10, §2.13; not formalized in Lean, and not custom Lean axioms). It includes that every unit reflection normal in the $`H_3`$ and $`H_4`$ cases lies in the 30- or 120-element list (argued in the proof of Lemma 6.1 of the paper).
+## Results
 
-The paper's link is on the [front page of this repository](https://github.com/david44hello/paper_polyhedral_billiards_weak_mixing).
+The six main results are Theorems 1.2, 1.3, 1.4, 1.6 and 5.3 and Corollary 1.5. None requires a cited result as a hypothesis. The library declares no custom axiom. The registry comparison selects both parts (a) and (b) of Theorem 1.3. The additional definitions for the cone manifolds and particle systems would exceed the size limit for the statement file. The other five results are checked in the library.
 
-## What is proved
+| Paper | Scope in Lean | External input |
+| --- | --- | --- |
+| Theorem 1.2 | Compact connected oriented flat polyhedral cone manifolds with connected regular part in every dimension at least two, including the smooth case. When the singular set is empty the scale in the tube estimate is one. Transverse spectral rigidity, classification of eigenfunctions and equivalence of weak mixing, ergodicity and transitivity of the holonomy closure. | None |
+| Theorem 1.3 | In dimension at least two, let the table be a finite union of closed full-dimensional simplices equal to the closure of its connected nonempty interior. Nonzero frequencies have zero L² eigenspace. Invariant L² functions are exactly the square-integrable functions of direction fixed by every facet reflection. Weak mixing and ergodicity are each equivalent to density of the facet-reflection group in O(d). Density holds exactly when the group is infinite and acts irreducibly on the ambient real vector space. | None |
+| Theorem 1.4 | Interval gas at positive energy with at least three particles of positive mass. The ergodic tuples are exactly those outside the exceptional list up to scale. Ergodicity is equivalent to weak mixing. | None |
+| Corollary 1.5 | At positive energy, alternating distinct positive masses for at least three particles give both ergodicity and weak mixing on the interval. | None |
+| Theorem 1.6 | Cyclic gas with at least four particles of positive mass, reduced by simultaneous translation at zero momentum and positive relative energy. Ergodicity and weak mixing hold exactly outside the exceptional list up to scale and cyclic permutation. | None |
+| Theorem 5.3 | For a finite-dimensional real inner product space E of dimension at least two, a group generated by hyperplane reflections is dense in O(E) if and only if it is infinite and irreducible on E. | None |
 
-All four compared theorems are declared in `RegistryChallenge.lean` and proved in `PolyhedralBilliards/ReflectionDensity.lean` and `PolyhedralBilliards/Statements.lean` (exported through `RegistrySolution.lean`), with zero custom Lean axioms:
+The [main dynamical declarations](PolyhedralBilliards/MainResults.lean) and the [reflection theorem](PolyhedralBilliards/ReflectionDensity.lean) give the precise hypotheses. [DoubleDynamics.lean](PolyhedralBilliards/DoubleDynamics.lean) proves that almost every starting state admits a complete nonsingular billiard trajectory. The selected [registry statement](RegistryChallenge.lean) has one deliberately open proof. Its [solution](RegistrySolution.lean) imports the proved theorem. The remaining claims are checked in the library.
 
-1. **`PolyhedralBilliards.theorem_5_3_reflection_density`** — Theorem 5.3 (**unconditional**, no external hypotheses): for every finite-dimensional real inner product space $`E`$ with $`\dim E \ge 2`$ and every subset $`S \subseteq S(E)`$ of unit vectors, the reflection subgroup $`\Gamma = \langle r_u : u \in S \rangle \le O(E)`$ is dense in $`O(E)`$ if and only if $`\Gamma`$ is infinite and acts irreducibly on $`E`$.
-2. **`PolyhedralBilliards.theorem_1_4_interval_reflection_group_classification`** — Reflection-group classification from which the paper deduces Theorem 1.4 on $`[0, 1]`$ (Sections 6.2 and 5.2, given `CoxeterClassificationHypothesis`): for every $`N \ge 3`$ and every positive mass tuple $`M = (m_1, \dots, m_N)`$, (1) the mass-weighted simplex $`Q(m_1, \dots, m_N)`$ (`intervalSimplex M`) is realized by a `BoundedPolytope N`, and (2) for every `BoundedPolytope N` with carrier `intervalSimplex M`, its ambient facet-reflection group $`\Gamma(Q) \le O(\mathbb{R}^N)`$ acts irreducibly on $`\mathbb{R}^N`$ for every $`M`$, is dense in $`O(\mathbb{R}^N)`$ if and only if $`M`$ is not proportional (up to positive scaling) to equal masses or (for $`N = 4`$) one of the twelve listed unequal-mass tuples (two rational and ten in $`\mathbb{Q}(\sqrt{5})`$), and is infinite if and only if $`M`$ is not exceptional. The paper also states and proves the Coxeter group types ($`B_N, F_4, H_4`$) and orders, the gas-to-billiard reduction, and ergodicity/weak mixing; Lean does not (for exceptional masses, Lean states only that the group is finite and irreducible).
-3. **`PolyhedralBilliards.corollary_1_5_diatomic_reflection_group_dense`** — Reflection-group density from which the paper deduces Corollary 1.5 (Sections 6.2 and 5.2, given `CoxeterClassificationHypothesis`): for every $`N \ge 3`$ and every alternating diatomic positive mass tuple $`(m, M, m, M, \dots)`$ with $`m \neq M`$, `intervalSimplex M` is realized by a `BoundedPolytope N` whose ambient facet-reflection group is dense in $`O(\mathbb{R}^N)`$, infinite, and irreducible on $`\mathbb{R}^N`$. The gas-to-billiard reduction and ergodicity/weak mixing are not stated.
-4. **`PolyhedralBilliards.theorem_1_6_ring_reflection_group_classification`** — Reflection-group classification from which the paper deduces Theorem 1.6 on the ring $`S^1`$ (Sections 6.3 and 5.2, given `CoxeterClassificationHypothesis`): for every $`N \ge 4`$ and every positive mass tuple $`M = (m_1, \dots, m_N)`$, (1) all $`N`$ ring collision normals lie in the center-of-mass hyperplane $`H_0 = \{y \in \mathbb{R}^N : \sum \sqrt{m_k}\, y_k = 0\}`$ with unit norm, and (2) the reflection group generated by those $`N`$ normals in $`O(H_0)`$ acts irreducibly on $`H_0`$ for every $`M`$, is dense in $`O(H_0)`$ if and only if $`M`$ is not proportional up to positive scaling and cyclic permutation to equal masses, $`(1, \varphi^3, \varphi^3, \varphi^3)`$ for $`N = 4`$, or $`(1, \varphi^3, \varphi^3, \varphi^3, \varphi^3)`$ for $`N = 5`$, and is infinite if and only if $`M`$ is not exceptional. The paper also states and proves the Coxeter group types ($`A_{N-1}, H_3, H_4`$) and orders, the reduced ring simplex, the gas-to-billiard reduction, and ergodicity/weak mixing; Lean does not (the group is defined directly from the $`N`$ collision normals in $`H_0`$, and for exceptional masses Lean states only that the group is finite and irreducible).
+## Conventions and limits
 
-This release package contains only the minimal proof modules needed to verify these four statements: Cartan closed linear subgroup Lie algebra (`LieAlgebraClosed.lean`, adapted from `MathePhysics/4D_Wilson_Loop_RG`, CC0-1.0), Lie-algebraic density (`LieDensity.lean`, `ReflectionDensity.lean`), kernel-verified $`\mathbb{Z}[\sqrt{5}]`$/$`\mathbb{Q}(\sqrt{5})`$ arithmetic and complete $`F_4`$/$`H_3`$/$`H_4`$ root systems including full $`120 \times 120`$ reflection closure via the binary icosahedral group $`2I \subset S^3`$ (`Sec6HardPointGas.lean`, `HardPointBridge.lean`, including Lemma 6.1 root-angle values given `CoxeterClassificationHypothesis`), and the concrete `BoundedPolytope N` realization and ambient facet-normal identification of `intervalSimplex M` (`SimplexPolytope.lean`).
+The gas theorems use physical positions and velocities. Lean defines each gas flow by transporting the time-rescaled billiard flow of the mass-weighted simplex to physical coordinates. The measurable sets and probability measure are transported by the same bijection. This defines the normalized gas measure in Lean. There is no separate comparison with a construction by disintegration of Liouville measure. The interval includes the wall reflections. On the ring the center-of-mass gauge removes simultaneous translation. The collision formulas and conservation laws are in [BilliardFlow.lean](PolyhedralBilliards/BilliardFlow.lean). [ExceptionalOrders.lean](PolyhedralBilliards/ExceptionalOrders.lean) identifies the concrete reflection groups and computes their orders directly at each exceptional mass tuple.
 
-## What is assumed (explicit theorem hypothesis; zero custom axioms)
+[PhysicalTrajectories.lean](PolyhedralBilliards/PhysicalTrajectories.lean) proves that almost every initial state follows a complete physical trajectory with elastic collisions. [ExceptionalList.lean](PolyhedralBilliards/ExceptionalList.lean) proves that the twelve unequal four-particle interval exceptions are distinct up to scaling and that reversal interchanges the third and fourth pairs of H4 tuples. [ConjugatePairs.lean](PolyhedralBilliards/ConjugatePairs.lean) verifies the five conjugate pairs coordinate by coordinate.
 
-Theorem 5.3 assumes **nothing** beyond Lean's standard foundations. Theorem 1.4, Corollary 1.5, and Theorem 1.6 take a single explicit typed `Prop` hypothesis (`CoxeterClassificationHypothesis`, defined in `PolyhedralBilliards/ChallengeDefs.lean` and repeated verbatim in `RegistryChallenge.lean`); this external input is not formalized in Lean (and is not a custom Lean axiom):
+## What is assumed
 
-- **`CoxeterClassificationHypothesis`**: A consequence assembled from Coxeter's classification of finite irreducible reflection groups in $`O(\mathbb{R}^d)`$ for $`d \ge 3`$ (H. S. M. Coxeter, *Discrete groups generated by reflections*, Ann. of Math. 35 (1934), 588–621, doi:10.2307/1968753; *The complete enumeration of finite groups of the form $`R_i^2 = (R_i R_j)^{k_{ij}} = 1`$*, J. London Math. Soc. s1-10 (1935), 21–25; N. Bourbaki, *Lie Groups and Lie Algebras: Chapters 4–6*, Springer, 2002, doi:10.1007/978-3-540-89394-3, Ch. VI §1.3 & §4.2; J. E. Humphreys, *Reflection Groups and Coxeter Groups*, Cambridge University Press, 1990, doi:10.1017/CBO9780511623646, §2.7, §2.9, §2.10, §2.13; packaged as in §6.1, proof of Lemma 6.1, paragraphs 1–3 of version 1 of the paper). Specifically, for every finite irreducible reflection subgroup $`W \le O(\mathbb{R}^d)`$ ($`d \ge 3`$), either: (i) there exists a finite set $`\Phi \subset \mathbb{R}^d \setminus \{0\}`$ with integer Cartan pairings $`2\langle \alpha, \beta \rangle / \langle \alpha, \alpha \rangle \in \mathbb{Z}`$ and squared-length ratios in $`\{1, 2, 1/2\}`$ whose lines cover every unit reflection normal of $`W`$; or (ii) $`d = 3`$ (resp. $`d = 4`$) and one orthogonal transformation sends every unit reflection normal of $`W`$ into the 30-element `H3UnitRoots` (resp. 120-element `H4UnitRoots`) set. It names no group type.
+For Theorem 1.2 the [definition of a flat cone manifold](PolyhedralBilliards/ConeMetric.lean) includes its volume measure. In regular charts it is Lebesgue measure. It vanishes on the singular set. Near each singular point the volume element is the product of `r^(d−1) dr` with a measure on the link. Each spherical cone chart uses the corresponding sine power for its radial measure. The proofs use the volume formulas as part of these definitions.
 
-## What is not formalized
+All masses are positive. The gas theorems use the stated particle counts and energies. The proofs require no extra classification hypothesis. [CoxeterClassification.lean](PolyhedralBilliards/CoxeterClassification.lean) proves the part of the classification that the gas theorems use. In rank at least three a finite irreducible reflection group is orthogonally conjugate to the standard H3 or H4 group, or its reflection normals lie on lines through a finite set of nonzero vectors with integral Cartan numbers and squared length ratios 1, 2 or 1/2. [ReflectionNormals.lean](PolyhedralBilliards/ReflectionNormals.lean) proves that every unit reflection normal in the standard H3 and H4 groups lies in the respective list of 30 or 120 vectors.
 
-Because Mathlib `v4.37.1` does not yet provide unit tangent bundle geodesic flows on Riemannian manifolds, Riemannian volume forms and Liouville measures, global fiberwise spherical harmonic bundle decompositions on manifolds, universal covering spaces and developing maps of flat manifolds, or metric doubles of arbitrary nonconvex polyhedral complexes, the following parts of the paper are **not** formalized in this package:
+## What is not in Lean
 
-- **Theorem 1.2 (all parts (a), (b), (c))** and the continuum cone-manifold/analytic sections (**Sections 2–4 and Lemmas 5.1–5.2**).
-- **Theorem 1.3 and Proposition 2.6:** end-to-end construction of the specular billiard flow $`\Phi_Q`$ and polyhedral metric double $`D(Q)`$ and full manifold-to-billiard assembly of Theorem 1.3 (of Theorem 1.3(b), only the reflection-group equivalence (iii) $`\Leftrightarrow`$ (iv) follows from compared Theorem 5.3).
-- **Dynamical and group-type parts of Theorems 1.4 and 1.6 and Corollary 1.5:** the mass-weighted coordinate reductions of the 1D hard-point gas to a simplex billiard (Sections 6.2 and 6.3), the reduced ring simplex in Theorem 1.6, the Coxeter isomorphism types and group orders ($`B_N, F_4, H_4, A_{N-1}, H_3`$ and their cardinalities), and the ergodicity and weak-mixing conclusions. For Theorem 1.4 and Corollary 1.5, the simplex realization (`BoundedPolytope`) and ambient facet-reflection group classification are formalized; for Theorem 1.6, the reflection group generated by the $`N`$ collision normals in $`H_0`$ is classified.
+The library does not enumerate the crystallographic types by name or give the finer angle lists for each type in Lemma 6.1(a). It proves the Cartan and length restrictions needed to deduce the permitted angles and the exceptional mass lists. The [guide](WHAT_TO_READ.md) explains the argument.
 
-## Guide and claim map
+## Reproduce the checks
 
-See [`WHAT_TO_READ.md`](WHAT_TO_READ.md) for the file map, proof guide, and full discussion of inputs, upstream attribution, and verification checks, and [`CLAIM_MAP.tsv`](CLAIM_MAP.tsv) for the theorem-by-theorem mapping.
+From the `lean` directory with Elan, Git, Python 3 and Bash installed, run the following commands. The toolchain and Mathlib revision are pinned in this directory.
 
-## How to verify
-
-Install Lean via `elan` (the toolchain is pinned in `lean-toolchain` to `leanprover/lean4:v4.37.1`), then run from this directory:
-
-```bash
+```sh
 ./scripts/check.sh
-```
-
-Expected final line:
-
-```text
-PASS Build, source scan and mapped declaration audit.
-```
-
-To inspect the elaborated types and foundations directly:
-
-```bash
 lake env lean PrintAxioms.lean
+lake comparator --config comparator.json
+lake comparator --paranoid --config comparator.json
 ```
 
-## Rights
+The script checks the manifest, scans the sources, builds the library and audits all mapped declarations. A successful run ends with `PASS Build, source scan and mapped declaration audit.` The comparator checks the single selected theorem. Its success message is `Your solution is okay!`
 
-Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `../LICENSE` and `../NOTICE`. `PolyhedralBilliards/LieAlgebraClosed.lean` is adapted from `MathePhysics/4D_Wilson_Loop_RG` (CC0-1.0 public domain).
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0. See [LICENSE](../LICENSE) and [NOTICE](../NOTICE). [LieAlgebraClosed.lean](PolyhedralBilliards/LieAlgebraClosed.lean) adapts material from [MathePhysics](https://github.com/MathePhysics/4D_Wilson_Loop_RG) under CC0-1.0.
