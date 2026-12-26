@@ -1,0 +1,5 @@
+Copyright (C) Dave Goel 2026--now.
+
+This repository includes adaptations in lean/PolyhedralBilliards/LieAlgebraClosed.lean
+from MathePhysics/4D_Wilson_Loop_RG (https://github.com/MathePhysics/4D_Wilson_Loop_RG,
+CC0-1.0 public domain).
