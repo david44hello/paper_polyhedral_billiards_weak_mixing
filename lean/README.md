@@ -1,7 +1,7 @@
 <!-- LIVE-LINKS-START -->
 **Checked by two separate proof checkers: Lean 4 and nanoda. Statements compared with Comparator.**
 
-All six main results of version 1 are proved using only Lean's three standard axioms, with no external results assumed.
+All six main results of version 1 are proved in Lean 4 with no custom axioms and without assuming any cited external result. For Theorem 1.2 the formal cone model takes two short steps of the paper's own proof about one-dimensional links as data (finite length measure and a uniform positive ball-isometry radius to the unit circle); the proofs for polytopes and gases establish the required link properties directly.
 
 **Version 2 is only partially covered.** This proof does not cover the five new results of version 2 (Theorem 1.1 and Corollaries 1.4, 5.3, 5.5 and 5.6), including uniform distribution of almost every billiard path.
 
@@ -26,7 +26,7 @@ The six main results are Theorems 1.2, 1.3, 1.4, 1.6 and 5.3 and Corollary 1.5. 
 
 | Paper | Scope in Lean | External input |
 | --- | --- | --- |
-| Theorem 1.2 | Compact connected oriented flat polyhedral cone manifolds with connected regular part in every dimension at least two, including the smooth case. When the singular set is empty the scale in the tube estimate is one. Transverse spectral rigidity, classification of eigenfunctions and equivalence of weak mixing, ergodicity and transitivity of the holonomy closure. | None |
+| Theorem 1.2 | Compact connected oriented flat polyhedral cone manifolds with connected regular part in every dimension at least two, including the smooth case. When the singular set is empty the scale in the tube estimate is one. Transverse spectral rigidity, classification of eigenfunctions and equivalence of weak mixing, ergodicity and transitivity of the holonomy closure. The formal cone model takes the volume formulas and two short one-dimensional link facts from the paper as data (finite length measure and a uniform positive ball-isometry radius to the unit circle); the proofs for polytopes and gases establish the required link properties directly. | None |
 | Theorem 1.3 | In dimension at least two, let the table be a finite union of closed full-dimensional simplices equal to the closure of its connected nonempty interior. Nonzero frequencies have zero L² eigenspace. Invariant L² functions are exactly the square-integrable functions of direction fixed by every facet reflection. Weak mixing and ergodicity are each equivalent to density of the facet-reflection group in O(d). Density holds exactly when the group is infinite and acts irreducibly on the ambient real vector space. | None |
 | Theorem 1.4 | Interval gas at positive energy with at least three particles of positive mass. The ergodic tuples are exactly those outside the exceptional list up to scale. Ergodicity is equivalent to weak mixing. | None |
 | Corollary 1.5 | At positive energy, alternating distinct positive masses for at least three particles give both ergodicity and weak mixing on the interval. | None |
@@ -44,6 +44,8 @@ The gas theorems use physical positions and velocities. Lean defines each gas fl
 ## What is assumed
 
 For Theorem 1.2 the [definition of a flat cone manifold](PolyhedralBilliards/ConeMetric.lean) includes its volume measure. In regular charts it is Lebesgue measure. It vanishes on the singular set. Near each singular point the volume element is the product of `r^(d−1) dr` with a measure on the link. Each spherical cone chart uses the corresponding sine power for its radial measure. The proofs use the volume formulas as part of these definitions.
+
+For Theorem 1.2 the formal cone model also takes two facts about one-dimensional links as data. A circle has finite length measure, and balls of a fixed positive radius at every point are isometric in the ambient metric to balls on the unit circle. The paper derives both facts from its circle definition. The proofs for polytopes and gases establish the required link properties directly.
 
 All masses are positive. The gas theorems use the stated particle counts and energies. The proofs require no extra classification hypothesis. [CoxeterClassification.lean](PolyhedralBilliards/CoxeterClassification.lean) proves the part of the classification that the gas theorems use. In rank at least three a finite irreducible reflection group is orthogonally conjugate to the standard H3 or H4 group, or its reflection normals lie on lines through a finite set of nonzero vectors with integral Cartan numbers and squared length ratios 1, 2 or 1/2. [ReflectionNormals.lean](PolyhedralBilliards/ReflectionNormals.lean) proves that every unit reflection normal in the standard H3 and H4 groups lies in the respective list of 30 or 120 vectors.
 
