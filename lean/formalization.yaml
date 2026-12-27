@@ -73,12 +73,14 @@ related_formalizations:
     PolyhedralBilliards/LieAlgebraClosed.lean adapts the Cartan closed linear subgroup Lie
     algebra development (ExpUnit and ClosedSubgroup.LieAlgebra, CC0-1.0 public domain) for
     Lean v4.37.1 module format.
-- id: "https://github.com/RemyDegenne/evalues_research"
+- id: "https://github.com/LeanMachineLearning/LMLExplore"
   relationship: builds-on
   note: >-
     PolyhedralBilliards/BirkhoffErgodic.lean adapts the discrete-time Birkhoff pointwise
-    ergodic theorem from LMLExplore (Apache-2.0) on top of Mathlib's maximal ergodic lemma
-    for Lean v4.37.1 module format.
+    ergodic theorem from LMLExplore (Apache-2.0, Copyright (c) 2026 LMLExplore
+    contributors; itself adapted from https://github.com/RemyDegenne/evalues_research at
+    commit 6db2ef6) on top of Mathlib's maximal ergodic lemma for Lean v4.37.1 module
+    format.
 prover:
   name: Lean
   version: v4.37.1
