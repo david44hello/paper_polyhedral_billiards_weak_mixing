@@ -2,6 +2,11 @@
 module
 
 public import PolyhedralBilliards.MainResults
+public import PolyhedralBilliards.BirkhoffErgodic
+public import PolyhedralBilliards.UniformBilliards
+public import PolyhedralBilliards.UniformGeodesics
+public import PolyhedralBilliards.MultiParticleAndMixing
+public import PolyhedralBilliards.ErgodicComponents
 public import PolyhedralBilliards.Witnesses
 public import PolyhedralBilliards.ExceptionalOrders
 public import PolyhedralBilliards.GasFlightExistence

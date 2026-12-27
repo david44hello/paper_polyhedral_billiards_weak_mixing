@@ -1,4 +1,4 @@
-# Weak Mixing Equals Ergodicity for Bounded Polyhedral Billiards in Every Dimension, Classifying 1D Hard-Point Gases
+# Almost Every Billiard Path Fills Its Polytope Evenly, in Every Dimension
 
 What is in this repository:
 

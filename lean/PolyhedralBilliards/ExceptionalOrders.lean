@@ -2552,15 +2552,15 @@ theorem F4ReflectionGroup_simple_system :
 
 end Diagrams
 
-/-! ## 13. Group types and orders in Theorems 1.4 and 1.6 -/
+/-! ## 13. Group types and orders in Theorems 1.5 and 1.7 -/
 
 section Main
 
-/-- **Group types and orders in Theorem 1.4 (interval).** Equal masses give the hyperoctahedral
+/-- **Group types and orders in Theorem 1.5 (interval).** Equal masses give the hyperoctahedral
     group `B_N` of order `2 ^ N * N!`; for `N = 4` the two `F_4` tuples give the full reflection
     group `F_4` of order `1152`, and the ten `H_4` tuples give the full reflection group `H_4` of
     order `14400`. No classification theorem is assumed. -/
-theorem theorem_1_4_group_types_and_orders {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) :
+theorem theorem_1_5_group_types_and_orders {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) :
     (MassProportional (fun _ => (1 : ℝ)) M.m →
       Nonempty (intervalReflectionGroup (by omega) M ≃* HyperoctahedralGroup N) ∧
       Nat.card (intervalReflectionGroup (by omega) M) = 2 ^ N * N.factorial) ∧
@@ -2582,11 +2582,11 @@ theorem theorem_1_4_group_types_and_orders {N : ℕ} (hN : 3 ≤ N) (M : MassTup
     have h := interval_h4_conjugate M ht hprop
     exact ⟨h, h.card_eq.trans card_H4ReflectionGroup⟩
 
-/-- **Group types and orders in Theorem 1.6 (ring).** Equal masses give the symmetric group `S_N`
+/-- **Group types and orders in Theorem 1.7 (ring).** Equal masses give the symmetric group `S_N`
     (type `A_{N-1}`) of order `N!`; the cyclic orbit of `(1, φ³, φ³, φ³)` gives the full reflection
     group `H_3` of order `120`; the cyclic orbit of `(1, φ³, φ³, φ³, φ³)` gives the full reflection
     group `H_4` of order `14400`. No classification theorem is assumed. -/
-theorem theorem_1_6_group_types_and_orders {N : ℕ} (hN : 4 ≤ N) (M : MassTuple N) :
+theorem theorem_1_7_group_types_and_orders {N : ℕ} (hN : 4 ≤ N) (M : MassTuple N) :
     (MassProportional (fun _ => (1 : ℝ)) M.m →
       Nonempty (ringReflectionGroup (by omega) M ≃* Equiv.Perm (Fin N)) ∧
       Nat.card (ringReflectionGroup (by omega) M) = N.factorial) ∧

@@ -12,14 +12,16 @@ namespace PolyhedralBilliards
 open scoped BigOperators InnerProductSpace ENNReal Topology Classical
 open MeasureTheory Set Metric Filter
 
-theorem theorem_1_2_a_flat_cone (d : ℕ) (hd : 2 ≤ d) : Theorem12aStatement d hd := by
+/-- Proposition 4.1. Transverse spectral rigidity on a compact connected oriented
+    flat cone manifold with connected regular part, in dimension at least two. -/
+theorem proposition_4_1_flat_cone (d : ℕ) (hd : 2 ≤ d) : Theorem12aStatement d hd := by
   intro M hb ν hν Φ hchart hstrong hreg lam f hf
   obtain ⟨V,hw,hx,hp⟩ := eigenfunction_hasWeakGrad M hb hchart Φ hstrong hreg lam f hf
   exact hasLocalPlaneWave_of_hasWeakGrad M hb hchart hw hx hp
 
-/-- Theorem 1.2. Spectral rigidity and the holonomy criterion on a compact connected oriented
+/-- Theorem 1.8. Eigenfunctions and weak mixing on a compact connected oriented
     flat cone manifold with connected regular part, in dimension at least two. -/
-theorem theorem_1_2_flat_cone {d : ℕ} {hd : 2 ≤ d} (M : FlatConeMfd d hd) :
+theorem theorem_1_8_flat_cone {d : ℕ} {hd : 2 ≤ d} (M : FlatConeMfd d hd) :
     ∃ (ν : Measure (UnitTangent M)) (_ : IsProbabilityMeasure ν)
       (Φ : MeasurePreservingFlow (UnitTangent M) ν),
       -- (1) Chart product formula for `ν`
@@ -81,7 +83,7 @@ theorem theorem_1_2_flat_cone {d : ℕ} {hd : 2 ≤ d} (M : FlatConeMfd d hd) :
   have hb := flatBounds M
   obtain ⟨ν, hν, Φ, hchart, hstrong, hreg⟩ := exists_liouville_and_geodesic_flow M hb
   have hwave : ∀ (lam : ℝ) (f : Lp ℂ 2 ν), f ∈ Φ.eigenspace lam → HasLocalPlaneWave M lam f :=
-    theorem_1_2_a_flat_cone d hd M hb ν hν Φ hchart hstrong hreg
+    proposition_4_1_flat_cone d hd M hb ν hν Φ hchart hstrong hreg
   obtain ⟨ℛ,hm,hn,hi,hl,hbad⟩ := hreg
   have hgeo := exists_isFlatGeodesic_of_flow_straight M Φ ⟨ℛ,hm,hn,hi,hl⟩
   have hnz := theorem_1_2_b_nonzero M hb Φ hchart hgeo hwave
@@ -108,28 +110,56 @@ theorem theorem_1_2_flat_cone {d : ℕ} {hd : 2 ≤ d} (M : FlatConeMfd d hd) :
   exact ⟨hol,dev,e,hSO,hdeck,hloc,hbase1,he,
     theorem_1_2_c M Φ hstrong x₀ hol hnz ⟨e⟩⟩
 
-/-- Theorem 1.3. The spectrum and ergodicity criteria for a bounded Euclidean polytope
-    with connected nonempty interior in dimension at least two. No convexity is assumed. -/
-theorem theorem_1_3_billiards {d : ℕ} {hd : 2 ≤ d} (Q : BoundedPolytope d hd) :
+/-- Combined spectral and weak-mixing characterization for a bounded Euclidean polytope
+    with connected nonempty interior in dimension at least two (Theorems 1.2 and 1.3). -/
+theorem billiards_spectral_and_wm {d : ℕ} {hd : 2 ≤ d} (Q : BoundedPolytope d hd) :
     letI : IsProbabilityMeasure (billiardMeasure Q) := billiardMeasure_isProbabilityMeasure Q
     ∃ Φ_Q : MeasurePreservingFlow (BilliardPhase d) (billiardMeasure Q),
       (∀ t : ℝ, Φ_Q.flow t =ᵐ[billiardMeasure Q] billiardFlowMap Q t) ∧
-      -- (a)
       ((∀ lam : ℝ, lam ≠ 0 → Φ_Q.eigenspace lam = ⊥) ∧
         (∀ g : Lp ℂ 2 (billiardMeasure Q), g ∈ Φ_Q.eigenspace 0 ↔
           ∃ c ∈ sphereInvariantSubspace d (facetReflectionGroup Q),
             g =ᵐ[billiardMeasure Q] fun p => c p.2) ∧
         Nonempty (Φ_Q.eigenspace 0 ≃ₗᵢ[ℂ] sphereInvariantSubspace d (facetReflectionGroup Q))) ∧
-      -- (b)
       ((Φ_Q.IsWeaklyMixing ↔ Φ_Q.IsErgodic) ∧
         (Φ_Q.IsErgodic ↔ Dense (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec d)))) ∧
         (Dense (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec d))) ↔
           Set.Infinite (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec d))) ∧
           ActsIrreducibly (facetReflectionGroup Q))) := by
-  exact theorem_1_3_of_theorem_1_2_a (theorem_1_2_a_flat_cone d hd) Q
+  exact theorem_1_3_of_theorem_1_2_a (proposition_4_1_flat_cone d hd) Q
 
-/-- Theorem 1.4. Interval dynamics for at least three positive masses at positive energy. -/
-theorem theorem_1_4_interval_gas {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) {E : ℝ} (hE : 0 < E) :
+/-- Theorem 1.2. Weak mixing and ergodicity criterion for a bounded Euclidean polytope
+    with connected nonempty interior in dimension at least two. No convexity is assumed. -/
+theorem theorem_1_2_polytope_wm {d : ℕ} {hd : 2 ≤ d} (Q : BoundedPolytope d hd) :
+    letI : IsProbabilityMeasure (billiardMeasure Q) := billiardMeasure_isProbabilityMeasure Q
+    ∃ Φ_Q : MeasurePreservingFlow (BilliardPhase d) (billiardMeasure Q),
+      (∀ t : ℝ, Φ_Q.flow t =ᵐ[billiardMeasure Q] billiardFlowMap Q t) ∧
+      (Φ_Q.IsWeaklyMixing ↔ Φ_Q.IsErgodic) ∧
+      (Φ_Q.IsErgodic ↔ Dense (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec d)))) ∧
+      (Dense (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec d))) ↔
+        Set.Infinite (facetReflectionGroup Q : Set (OrthGroup (EuclideanVec d))) ∧
+        ActsIrreducibly (facetReflectionGroup Q)) := by
+  letI : IsProbabilityMeasure (billiardMeasure Q) := billiardMeasure_isProbabilityMeasure Q
+  obtain ⟨Φ_Q, hagree, _, hwm⟩ := billiards_spectral_and_wm Q
+  exact ⟨Φ_Q, hagree, hwm⟩
+
+/-- Theorem 1.3. Complete L² eigenfunction classification for the billiard flow in a bounded
+    Euclidean polytope with connected nonempty interior in dimension at least two. -/
+theorem theorem_1_3_polytope_spectrum {d : ℕ} {hd : 2 ≤ d} (Q : BoundedPolytope d hd) :
+    letI : IsProbabilityMeasure (billiardMeasure Q) := billiardMeasure_isProbabilityMeasure Q
+    ∃ Φ_Q : MeasurePreservingFlow (BilliardPhase d) (billiardMeasure Q),
+      (∀ t : ℝ, Φ_Q.flow t =ᵐ[billiardMeasure Q] billiardFlowMap Q t) ∧
+      (∀ lam : ℝ, lam ≠ 0 → Φ_Q.eigenspace lam = ⊥) ∧
+      (∀ g : Lp ℂ 2 (billiardMeasure Q), g ∈ Φ_Q.eigenspace 0 ↔
+        ∃ c ∈ sphereInvariantSubspace d (facetReflectionGroup Q),
+          g =ᵐ[billiardMeasure Q] fun p => c p.2) ∧
+      Nonempty (Φ_Q.eigenspace 0 ≃ₗᵢ[ℂ] sphereInvariantSubspace d (facetReflectionGroup Q)) := by
+  letI : IsProbabilityMeasure (billiardMeasure Q) := billiardMeasure_isProbabilityMeasure Q
+  obtain ⟨Φ_Q, hagree, hspec, _⟩ := billiards_spectral_and_wm Q
+  exact ⟨Φ_Q, hagree, hspec⟩
+
+/-- Theorem 1.5. Interval dynamics for at least three positive masses at positive energy. -/
+theorem theorem_1_5_interval_gas {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) {E : ℝ} (hE : 0 < E) :
     letI : MeasurableSpace ((Fin N → ℝ) × PhysicalEnergyShell M E) :=
       intervalGasMeasurableSpace M hE
     let μ_gas := intervalGasMeasure (by omega) M hE
@@ -139,13 +169,13 @@ theorem theorem_1_4_interval_gas {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) {E :
       (Φ_gas.IsWeaklyMixing ↔ Φ_gas.IsErgodic) ∧
       (Φ_gas.IsErgodic ↔ ¬ IsExceptionalIntervalMass N M.m) := by
   letI := billiardMeasure_isProbabilityMeasure (intervalPolytope M (by omega))
-  obtain ⟨Φ,hΦ,_,hw,hdense,_⟩ := theorem_1_3_billiards (intervalPolytope M (by omega))
+  obtain ⟨Φ,hΦ,_,hw,hdense,_⟩ := billiards_spectral_and_wm (intervalPolytope M (by omega))
   exact intervalGas_ergodic_wm_iff hN M hE Φ hΦ ⟨hw,hdense⟩
     reflectionNormalAlternatives_of_classification
 
-/-- Corollary 1.5. At least three particles of alternating distinct positive masses in the
+/-- Corollary 1.6. At least three particles of alternating distinct positive masses in the
     interval at positive energy. -/
-theorem corollary_1_5_diatomic_gas {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) {E : ℝ} (hE : 0 < E)
+theorem corollary_1_6_diatomic_gas {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) {E : ℝ} (hE : 0 < E)
     (hAlt : IsAlternatingDiatomic M.m) :
     letI : MeasurableSpace ((Fin N → ℝ) × PhysicalEnergyShell M E) :=
       intervalGasMeasurableSpace M hE
@@ -155,13 +185,13 @@ theorem corollary_1_5_diatomic_gas {N : ℕ} (hN : 3 ≤ N) (M : MassTuple N) {E
       (∀ t : ℝ, Φ_gas.flow t =ᵐ[μ_gas] intervalGasFlowMap (by omega) M hE t) ∧
       Φ_gas.IsErgodic ∧ Φ_gas.IsWeaklyMixing := by
   letI := billiardMeasure_isProbabilityMeasure (intervalPolytope M (by omega))
-  obtain ⟨Φ,hΦ,_,hw,hdense,_⟩ := theorem_1_3_billiards (intervalPolytope M (by omega))
+  obtain ⟨Φ,hΦ,_,hw,hdense,_⟩ := billiards_spectral_and_wm (intervalPolytope M (by omega))
   exact diatomicGas_ergodic_and_wm hN M hE hAlt Φ hΦ ⟨hw,hdense⟩
     reflectionNormalAlternatives_of_classification
 
-/-- Theorem 1.6. Ring dynamics for at least four positive masses at zero momentum and positive
+/-- Theorem 1.7. Ring dynamics for at least four positive masses at zero momentum and positive
     relative energy. -/
-theorem theorem_1_6_ring_gas {N : ℕ} (hN : 4 ≤ N) (M : MassTuple N) {E : ℝ} (hE : 0 < E) :
+theorem theorem_1_7_ring_gas {N : ℕ} (hN : 4 ≤ N) (M : MassTuple N) {E : ℝ} (hE : 0 < E) :
     letI : MeasurableSpace (RingPositionGauge M × RingVelocityShell M E) :=
       ringGasMeasurableSpace (by omega) M hE
     let μ_ring := ringGasMeasure (by omega) M hE
@@ -171,9 +201,20 @@ theorem theorem_1_6_ring_gas {N : ℕ} (hN : 4 ≤ N) (M : MassTuple N) {E : ℝ
       (Φ_ring.IsWeaklyMixing ↔ Φ_ring.IsErgodic) ∧
       (Φ_ring.IsErgodic ↔ ¬ IsExceptionalRingMass N M.m) := by
   letI := billiardMeasure_isProbabilityMeasure (ringPolytope M (by omega))
-  obtain ⟨Φ,hΦ,_,hw,hdense,_⟩ := theorem_1_3_billiards (ringPolytope M (by omega))
+  obtain ⟨Φ,hΦ,_,hw,hdense,_⟩ := billiards_spectral_and_wm (ringPolytope M (by omega))
   exact ringGas_ergodic_wm_iff hN M hE Φ hΦ ⟨hw,hdense⟩
     reflectionNormalAlternatives_of_classification
+
+/-- Theorem 5.4. Density criterion for subgroups of `O(E)` generated by hyperplane reflections
+    in finite real dimension at least two. -/
+theorem theorem_5_4_reflection_density
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    (hdim : 2 ≤ Module.finrank ℝ E)
+    (S : Set E) (hS : ∀ u ∈ S, ‖u‖ = 1) :
+    Dense (reflectionSubgroup S hS : Set (OrthGroup E)) ↔
+      Set.Infinite (reflectionSubgroup S hS : Set (OrthGroup E)) ∧
+      ActsIrreducibly (reflectionSubgroup S hS) :=
+  theorem_5_3_reflection_density hdim S hS
 
 end PolyhedralBilliards
 end

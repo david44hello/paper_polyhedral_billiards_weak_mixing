@@ -3,15 +3,29 @@ module
 
 public import PolyhedralBilliards
 
-#check @PolyhedralBilliards.theorem_1_2_flat_cone
-#print axioms PolyhedralBilliards.theorem_1_2_flat_cone
-#check @PolyhedralBilliards.theorem_1_3_billiards
-#print axioms PolyhedralBilliards.theorem_1_3_billiards
-#check @PolyhedralBilliards.theorem_1_4_interval_gas
-#print axioms PolyhedralBilliards.theorem_1_4_interval_gas
-#check @PolyhedralBilliards.corollary_1_5_diatomic_gas
-#print axioms PolyhedralBilliards.corollary_1_5_diatomic_gas
-#check @PolyhedralBilliards.theorem_1_6_ring_gas
-#print axioms PolyhedralBilliards.theorem_1_6_ring_gas
-#check @PolyhedralBilliards.theorem_5_3_reflection_density
-#print axioms PolyhedralBilliards.theorem_5_3_reflection_density
+#check @PolyhedralBilliards.theorem_1_1_uniform_distribution
+#print axioms PolyhedralBilliards.theorem_1_1_uniform_distribution
+#check @PolyhedralBilliards.theorem_1_1_center_of_mass
+#print axioms PolyhedralBilliards.theorem_1_1_center_of_mass
+#check @PolyhedralBilliards.theorem_1_2_polytope_wm
+#print axioms PolyhedralBilliards.theorem_1_2_polytope_wm
+#check @PolyhedralBilliards.theorem_1_3_polytope_spectrum
+#print axioms PolyhedralBilliards.theorem_1_3_polytope_spectrum
+#check @PolyhedralBilliards.corollary_1_4_container_filling
+#print axioms PolyhedralBilliards.corollary_1_4_container_filling
+#check @PolyhedralBilliards.theorem_1_5_interval_gas
+#print axioms PolyhedralBilliards.theorem_1_5_interval_gas
+#check @PolyhedralBilliards.corollary_1_6_diatomic_gas
+#print axioms PolyhedralBilliards.corollary_1_6_diatomic_gas
+#check @PolyhedralBilliards.theorem_1_7_ring_gas
+#print axioms PolyhedralBilliards.theorem_1_7_ring_gas
+#check @PolyhedralBilliards.theorem_1_8_flat_cone
+#print axioms PolyhedralBilliards.theorem_1_8_flat_cone
+#check @PolyhedralBilliards.corollary_5_3_uniform_geodesics
+#print axioms PolyhedralBilliards.corollary_5_3_uniform_geodesics
+#check @PolyhedralBilliards.theorem_5_4_reflection_density
+#print axioms PolyhedralBilliards.theorem_5_4_reflection_density
+#check @PolyhedralBilliards.corollary_5_5_several_particles
+#print axioms PolyhedralBilliards.corollary_5_5_several_particles
+#check @PolyhedralBilliards.corollary_5_6_ergodic_components
+#print axioms PolyhedralBilliards.corollary_5_6_ergodic_components
