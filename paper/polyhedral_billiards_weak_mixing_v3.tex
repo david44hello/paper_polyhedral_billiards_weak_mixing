@@ -51,6 +51,7 @@ A particle moves at unit speed inside a bounded polytope $Q \subset \mathbb{R}^d
 \begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
 \item \textbf{2026-12-25, 22:05 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25641714}{doi:10.5281/zenodo.25641714} (latest \href{https://doi.org/10.5281/zenodo.25641713}{25641713}) \textperiodcentered{} \href{https://github.com/david44hello/paper_polyhedral_billiards_weak_mixing/tree/v1}{GitHub v1}
 \item \textbf{2026-12-26, 19:40 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25664770}{doi:10.5281/zenodo.25664770} \textperiodcentered{} \href{https://github.com/david44hello/paper_polyhedral_billiards_weak_mixing/tree/v2}{GitHub v2}
+\item \textbf{2026-12-28, 23:30 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25732659}{doi:10.5281/zenodo.25732659} \textperiodcentered{} \href{https://github.com/david44hello/paper_polyhedral_billiards_weak_mixing/tree/v3}{GitHub v3}
 \end{itemize}}
 \footnotetext[2]{\mbox{\urlstyle{same}Lean 4 source: \url{https://github.com/david44hello/paper_polyhedral_billiards_weak_mixing/tree/main/lean}}}
 \setcounter{footnote}{2}
@@ -61,6 +62,8 @@ A particle moves at unit speed inside a bounded polytope $Q \subset \mathbb{R}^d
 Let a point particle move freely inside a polytope and bounce off the walls elastically. Does a typical orbit spread evenly over the table? Does it also spread evenly over all directions, so that the billiard flow is ergodic? And if two particles move in the same table without interacting, does a typical pair of orbits spread evenly over all pairs of positions and directions? This last property is weak mixing. Even for polygons, the question of ergodicity was open for a long time. It is part of Problem~3 in Katok's list ``Five most resistant problems in dynamics'' \cite{Katok2004}, and it was answered only in 2026 (Section~\ref{subsec:earlier}).
 
 We show that in every bounded polytope, in every dimension, a typical orbit spreads evenly over the table. A cloud of particles that do not interact also spreads evenly over the table, outside a set of times of density zero (Corollary~\ref{cor:container}). Ergodicity and weak mixing are equivalent, and they hold if and only if the directions of the walls satisfy one condition. With this condition we find all masses for which point particles on a line, between two walls or on a ring, are not ergodic.
+
+No angle condition enters the proof of uniform distribution. Instead of following single orbits, take the long-time average $F(x,v)$ of a function of position and expand it as a Fourier series in the direction $v$ (in spherical harmonics for $d \ge 3$). Formally, flow invariance couples mode $k$ to mode $k+2$, and flatness keeps their spatial derivatives the same size (never decaying along $k, k+2, k+4, \dots$, up to a convergent product for $d = 3$). Because the squares of all those derivatives have a finite sum, every one must vanish, so $F$ does not depend on position (Section~\ref{subsec:overview}, where we smooth away from corners). Uniform distribution follows at once (Theorem~\ref{thm:uniform}), and ergodicity depends only on the wall reflections (Theorem~\ref{thm:polytope-wm}).
 
 \begin{figure}[!t]
 \centering
@@ -245,45 +248,74 @@ In dimension two, condition \textup{(iii)} means that the holonomy group is dens
 \subsection{Idea of the proof}
 \label{subsec:overview}
 
-Let $f$ be an eigenfunction, so that $U_t f = e^{i\lambda t} f$. The first and longest step is to show that in every flat chart
+Most work on polygonal and polyhedral billiards tracks single orbits, by unfolding the table or approximating its angles. Here we work with $L^2$ functions on phase space and expand them in the velocity variable. The whole mechanism is already clear for a polygon $Q \subset \mathbb{R}^2$.
+
+Form the double $M$ of $Q$ (Figure~\ref{fig:double}), so that reflected billiard orbits become straight geodesics on a flat cone surface. Given a continuous function $g(x)$ of position alone, let $F(x,v)$ be its Birkhoff time average. Then $F$ is flow-invariant ($v \cdot \nabla_x F = 0$), and it is the orthogonal projection of $g$ onto the subspace of invariant functions in $L^2$. If we know that every invariant function depends only on $v$, then $g(x) - \bar{g}$ is orthogonal to all invariant functions, which forces $F = \bar{g}$ almost everywhere and yields Theorem~\ref{thm:uniform}.
+
+To see why $F$ cannot depend on $x$, assume for the moment that $F$ is smooth on $M^\circ$ and that integration by parts produces no terms at the corners. Write $v = (\cos\theta,\sin\theta)$, expand $F(x,\theta) = \sum_{k \in \mathbb{Z}} a_k(x)\, e^{ik\theta}$, and let $\partial_z := \frac{1}{2}(\partial_{x_1} - i\partial_{x_2})$ and $\partial_{\bar{z}} := \frac{1}{2}(\partial_{x_1} + i\partial_{x_2})$. Rotating a flat chart by an angle $\alpha$ multiplies $a_k$ by $e^{-ik\alpha}$ and $\partial_z, \partial_{\bar{z}}$ by $e^{\mp i\alpha}$, so the relations and norms below are coordinate-independent. Since $v \cdot \nabla_x = e^{i\theta}\partial_z + e^{-i\theta}\partial_{\bar{z}}$, reading off the $e^{ik\theta}$ coefficient of $v \cdot \nabla_x F = 0$ gives
+\[
+\partial_z a_{k-1} + \partial_{\bar{z}} a_{k+1} = 0 \qquad (k \in \mathbb{Z}).
+\]
+Because the surface is flat, $\partial_z$ and $\partial_{\bar{z}}$ commute, with formal adjoints $\partial_z^* = -\partial_{\bar{z}}$ and $\partial_{\bar{z}}^* = -\partial_z$. Integrating by parts twice therefore gives
+\[
+\|\partial_z a\|_2^2 = -\langle \partial_{\bar{z}}\partial_z a, a \rangle = -\langle \partial_z\partial_{\bar{z}} a, a \rangle = \|\partial_{\bar{z}} a\|_2^2,
+\]
+and hence $\|\partial_z a\|_2 = \|\partial_{\bar{z}} a\|_2$. Alternating the flow equation with this equality yields
+\[
+\|\partial_z a_k\|_2
+\;\overset{\text{flow}}{=}\;
+\|\partial_{\bar{z}} a_{k+2}\|_2
+\;\overset{\text{flat}}{=}\;
+\|\partial_z a_{k+2}\|_2
+\;\overset{\text{flow}}{=}\;
+\|\partial_{\bar{z}} a_{k+4}\|_2
+\;\overset{\text{flat}}{=}\; \cdots
+\]
+for every $k \in \mathbb{Z}$. On the other hand, $|\partial_z a_k|^2 + |\partial_{\bar{z}} a_k|^2 = \frac{1}{2}|\nabla_x a_k|^2$, so summing over all $k$ gives $\sum_{k \in \mathbb{Z}} (\|\partial_z a_k\|_2^2 + \|\partial_{\bar{z}} a_k\|_2^2) = \frac{1}{2}\|\nabla_x F\|_2^2 < \infty$. A constant sequence in $\ell^2$ must vanish, so $\nabla_x F = 0$. The angles of $Q$ never enter this computation; flatness and finite area are enough.
+
+Two examples illustrate what follows from $F(x,v) = c(v)$. In a right prism $Q = P \times [0,1] \subset \mathbb{R}^3$ over any polygon $P$ (for rational $P$, see \cite{BeckChenYang2024a}), every collision preserves $|v_3|$, so the billiard flow is not ergodic; yet every invariant function still depends only on $v$, so almost every orbit is uniformly distributed in $Q$. In a planar triangle with an irrational angle, invariance under reflection in the sides requires $c(R_j v) = c(v)$ for each side reflection $R_j$; because these reflections generate a dense subgroup of $O(2)$, the function $c$ must be constant.
+
+When $d \ge 3$, directions lie on $S^{d-1}$ and there is no rotation-invariant unit vector perpendicular to $v$ as in the plane \cite{Hu2026b,OpenAI2026b}. We expand $f = \sum_{j=0}^\infty f_j$ in fiberwise spherical harmonics and write $X = v \cdot \nabla_x = X_+ + X_-$, where $X_\pm$ change the harmonic degree by $\pm 1$. The identity $\|\partial_z a\|_2 = \|\partial_{\bar{z}} a\|_2$ is replaced by the flat Pestov identities of Section~\ref{sec:pestov} (going back to \cite{GuilleminKazhdan1980,PaternainSaloUhlmann2015,PaternainSaloUhlmann2023}). Commuting flat spatial derivatives and separating out the spherical-gradient component of the transverse spatial gradient $\nabla^\perp f_j$ (the part of $\nabla_x f_j$ orthogonal to $v$) gives
+\[
+\|X_- f_j\|_2 \le \|X_+ f_j\|_2 \qquad (j \ge 2,\ d \neq 3).
+\]
+If one does not separate out that component, the commutator identity leaves an extra factor $1 + O(1/j)$, whose infinite product diverges. Using $X_+ f_j = -X_- f_{j+2}$ (with $X_- f_1 = 0$ in degree~$0$), we obtain the nondecreasing chain
+\[
+\|X_+ f_j\|_2
+\;\overset{\text{flow}}{=}\;
+\|X_- f_{j+2}\|_2
+\;\overset{\text{Pestov}}{\le}\;
+\|X_+ f_{j+2}\|_2
+\;\overset{\text{flow}}{=}\;
+\|X_- f_{j+4}\|_2
+\;\overset{\text{Pestov}}{\le}\; \cdots.
+\]
+When $d = 3$, a factor $1 + O(j^{-3})$ remains in the inequality, and its infinite product is finite. As in the plane, finite total energy forces $X_+ f_j = X_- f_j = 0$ for all $j$, and the first Pestov identity then gives $\nabla^\perp f_j = 0$, hence $\nabla_x f = 0$.
+
+For a general $L^2$ eigenfunction $f$ with frequency $\lambda$ on $(M,\Sigma)$, two difficulties appear: $f$ need not be differentiable, and $M$ has singularities along $\Sigma$. Following \cite{OpenAI2026b}, we fix $s > 0$, discard trajectories that come within $O(\varepsilon)$ of $\Sigma$ during time $T_\varepsilon = s/\varepsilon$, average $e^{i\lambda t} f$ along the remaining backward orbit segments of length $T_\varepsilon$, and apply a spatial mollifier $S_\varepsilon$ to obtain a smooth function $w_\varepsilon$ supported away from $\Sigma$. Write $A := X - i\lambda$. Along an orbit average over $[0,T_\varepsilon]$ the interior cancels, leaving only the two endpoints divided by $T_\varepsilon$, so $\|A w_\varepsilon\|_2 = O(\varepsilon)$. On the other hand, mollification gives only $\|\nabla_x w_\varepsilon\|_2 = O(\varepsilon^{-1})$, so pairing $w_\varepsilon$ with itself leaves an $O(1)$ error that does not vanish as $\varepsilon \to 0$. As in \cite{Hu2026,Hu2026b}, we therefore pair two smoothing scales $\varepsilon \ll \delta$ in a bilinear identity (Section~\ref{subsec:bilinear-op}). Letting $\varepsilon \to 0$ with $\delta$ fixed makes $\|A w_\varepsilon\|_2 \|\nabla_x w_\delta\|_2 = O(\varepsilon/\delta)$ tend to zero and replaces $w_\varepsilon$ by a weak $L^2$-limit $w$ within $O(\sqrt{s})$ of $f$. Afterward, letting $\delta \to 0$ makes the remaining error $O(\delta)\|\nabla_x S_\delta w\|_2$ tend to zero as well, because $w \in L^2$ is now fixed and can be approximated by a smooth function.
+
+Near the singular set $\Sigma$, we rely on the fact that $\Sigma$ has codimension two, so a $t$-tube around $\Sigma$ has volume $O(t^2)$, just as disks around a point in the plane do. A linear cutoff of width $\eta$ has gradient of size $\eta^{-1}$ on a set of volume $O(\eta^2)$, leaving gradient energy $O(1)$. Smoothed logarithmic cutoffs $\psi_\eta$ transitioning from $\eta^2$ to $\eta$ have gradient energy $O(1/\log(1/\eta))$, which tends to zero (Section~\ref{sec:geometry}) and eliminates all boundary terms when we integrate by parts.
+
+For $\lambda \neq 0$, the mode equation becomes $X_+ f_{j-1} + X_- f_{j+1} = i\lambda f_j$. Combining the mode identities with the Pestov weights yields $\|\nabla_x w\|_2^2 \le \lambda^2 \|w\|_2^2$. Writing $\nabla^\perp w$ for the component of $\nabla_x w$ orthogonal to $v$, we have $|\nabla_x w|^2 = |\nabla^\perp w|^2 + |Xw|^2 = |\nabla^\perp w|^2 + \lambda^2 |w|^2$, and hence
+\begin{equation}
+\label{eq:plane-wave-collapse}
+\|\nabla^\perp w\|_2^2 + \lambda^2 \|w\|_2^2 \le \lambda^2 \|w\|_2^2.
+\end{equation}
+The terms $\lambda^2 \|w\|_2^2$ cancel, leaving $\nabla^\perp w = 0$. Letting $s \downarrow 0$ gives $\nabla^\perp f = 0$ and $\nabla_x f = i\lambda v f$, so in every flat chart we have
 \begin{equation}
 \label{eq:plane-wave}
 f(x,v) = c(v)\, e^{i\lambda x \cdot v}
 \end{equation}
-for some function $c$ of the direction alone. This is the same as $\nabla_x f = i\lambda v f$. The eigenfunction equation gives the derivative of $f$ in the direction $v$, and we have to show that the derivatives orthogonal to $v$ vanish.
+(Section~\ref{sec:rigidity}). If $\lambda \neq 0$ and $f \neq 0$, we develop $M^\circ$ into $\mathbb{R}^d$ and continue~\eqref{eq:plane-wave} around loops. Each loop acts by a rigid motion $x \mapsto Rx + b$ and relates $c(v)$ to $c(Rv)$ by a phase factor involving $b \cdot v$. Because $c$ is nonzero on a set of positive measure in $S^{d-1}$, this phase determines $b$ from $R$, and averaging over the compact closure of $\mathrm{Hol}(M^\circ)$ produces a point $q_0 \in \mathbb{R}^d$ fixed by every loop motion. The distance to $q_0$ would then descend to a bounded function on $M^\circ$ (as $M$ is compact), which contradicts the fact that almost every geodesic develops to an unbounded straight line in $\mathbb{R}^d$ (Section~\ref{sec:cocycle}).
 
-To do this we fix $x$ and expand $f$ in spherical harmonics in the variable $v$, say $f = \sum_j f_j$. The derivative $X = v \cdot \nabla_x$ sends harmonics of degree $j$ to harmonics of degrees $j+1$ and $j-1$, and we write $X = X_+ + X_-$. On a flat manifold there are identities of Pestov type, which express the derivatives of $f_j$ orthogonal to $v$ through $X_+ f_j$ and $X_- f_j$. Such identities go back to Guillemin and Kazhdan \cite{GuilleminKazhdan1980} and were developed by Paternain, Salo, and Uhlmann \cite{PaternainSaloUhlmann2015,PaternainSaloUhlmann2023}.
-
-The idea is easiest to see on a compact flat manifold without singular set, for a smooth function $f$ and $\lambda = 0$. Suppose first that $d \neq 3$. Then the identities give
-\[
-\|X_- f_j\| \le \|X_+ f_j\| \qquad (j \ge 2)
-\]
-for the norm of $L^2(SM^\circ,\nu)$. In degree $j+1$ the equation $Xf = 0$ says that $X_+ f_j = -X_- f_{j+2}$, and in degree $0$ it says that $X_- f_1 = 0$. Therefore
-\[
-\|X_+ f_j\| = \|X_- f_{j+2}\| \le \|X_+ f_{j+2}\| = \|X_- f_{j+4}\| \le \|X_+ f_{j+4}\| \le \cdots .
-\]
-These norms do not decrease, but the sum of their squares is at most $\|\nabla_x f\|^2 < \infty$. So all of them are zero, and then the identities show that the derivatives orthogonal to $v$ vanish as well. For $d = 3$ there is an additional factor $1 + O(j^{-3})$ in the first inequality. The product of these factors converges, and the conclusion is the same.
-
-For $\lambda \neq 0$ the equation has one more term, $X_+ f_{j-1} + X_- f_{j+1} = i\lambda f_j$. We add the identities over $j$ with suitable coefficients, and what remains is
-\[
-\|\nabla^\perp f\|^2 + \lambda^2 \|f\|^2 \le \lambda^2 \|f\|^2,
-\]
-where $\nabla^\perp f$ is the part of $\nabla_x f$ that is orthogonal to $v$. So $\nabla^\perp f = 0$. In the plane, the papers \cite{Hu2026b,OpenAI2026b} use the derivative in the direction normal to $v$ instead, and this derivative commutes with $X$. For $d \ge 3$ one cannot choose a direction normal to $v$ in a way that is invariant under rotations. So in general there is no such derivative on the unit tangent bundle, and the spherical harmonics take its place.
-
-In general $f$ is only square integrable, while this computation needs derivatives, and it needs integration by parts near the singular set $\Sigma$. As in \cite{OpenAI2026b}, we first average $f$ over orbit segments that have length $s/\varepsilon$ and keep a distance of order $\varepsilon$ from $\Sigma$, and then we smooth at the scale $\varepsilon$. Here $s$ is a small number that tends to zero at the very end. As in \cite{Hu2026,Hu2026b}, we work with two scales $\varepsilon \ll \delta$. We let the smaller one tend to zero first, and then the larger one. In this way the error at the scale $\varepsilon$, which is of order $\varepsilon$, meets a gradient at the scale $\delta$, which does not grow in the first limit. Since $\Sigma$ has codimension two, there are cutoff functions near $\Sigma$ with arbitrarily small energy, and so the integration by parts leaves no boundary term.
-
-The second step excludes nonzero frequencies. Suppose that $\lambda \neq 0$ and $f \neq 0$. If we follow a flat chart around a loop in $M^\circ$, it comes back changed by a rigid motion $x \mapsto Rx + b$ of $\mathbb{R}^d$, where $R$ lies in the linear holonomy group. If we continue \eqref{eq:plane-wave} around the loop, we obtain a relation between $c(v)$ and $c(Rv)$ whose phase contains the translation part $b$. By averaging over the closure of the holonomy group we find a point $q_0 \in \mathbb{R}^d$ that is fixed by all these rigid motions. Therefore the distance to $q_0$ is a well-defined function on $M^\circ$, and it is bounded because $M$ is compact. But almost every geodesic unfolds to a complete straight line in $\mathbb{R}^d$, and a straight line leaves every ball. This is a contradiction.
-
-For $\lambda = 0$, equation \eqref{eq:plane-wave} says that $f$ depends on $v$ only, and Theorem~\ref{thm:cone-rigidity} follows. For a polytope the holonomy group consists of the elements of $\Gamma(Q)$ that preserve orientation. For the two gases it remains to decide when $\Gamma(Q)$ is finite. The masses determine the angles between the facets of the table, and in dimension three and higher Coxeter's classification of finite reflection groups allows only a few angles. In this way the question becomes a short recurrence for the mass ratios, which can be solved by hand.
-
-Section~\ref{sec:geometry} contains the geometry near the singular set, the cutoff functions, and the double of a polytope. Section~\ref{sec:pestov} contains the identities for spherical harmonics. In Section~\ref{sec:rigidity} we prove \eqref{eq:plane-wave}, and in Section~\ref{sec:cocycle} we prove Theorem~\ref{thm:cone-rigidity} and the theorems on polytopes. Section~\ref{sec:hard-point} treats the gases, and Section~\ref{sec:discussion} discusses open problems. The appendices contain the longer verifications.
+When $\lambda = 0$, equation~\eqref{eq:plane-wave} says that $f$ depends only on $v$, which gives Theorem~\ref{thm:cone-rigidity}. For a polytope $Q$, $\mathrm{Hol}(M^\circ)$ is the orientation-preserving subgroup of $\Gamma(Q)$. In Section~\ref{sec:hard-point} we use Coxeter's classification of finite reflection groups in $d \ge 3$ to convert the finiteness of $\Gamma(Q)$ into a short recurrence for the mass ratios of the hard-point gases. The longer technical verifications are gathered in Appendices~\ref{app:cone}--\ref{app:golden}.
 
 \subsection{Relation to other work}
 \label{subsec:relation}
 
 After the first version of this paper appeared, we learned of an earlier preprint by Xiyu Hu \cite{Hu2026c}. Hu independently proved that the billiard flow in a convex polytope is weakly mixing whenever it is ergodic, and determined for which convex polytopes this is the case. We have revised the paper to acknowledge this work.
 
-The present paper goes far beyond this result. Our theorems hold for every bounded polytope, including nonconvex polytopes and polytopes with cavities, and more generally for geodesic flows on flat spaces with polyhedral singularities. For point particles on a line we find every choice of masses for which the gas is not ergodic, both for three or more particles between two walls and for four or more particles on a ring with total momentum zero. We also show that almost every billiard path is uniformly distributed in its table, even when the flow is not ergodic.
+The present paper covers far more cases. Our theorems hold for every bounded polytope, including nonconvex polytopes and polytopes with cavities, and more generally for geodesic flows on flat spaces with polyhedral singularities. For point particles on a line we find every choice of masses for which the gas is not ergodic, both for three or more particles between two walls and for four or more particles on a ring with total momentum zero. We also show that almost every billiard path is uniformly distributed in its table, even when the flow is not ergodic.
 
 More precisely, \cite{Hu2026c} contains Theorems~\ref{thm:polytope-wm} and~\ref{thm:polytope-spectrum} for convex polytopes of dimension $d \ge 3$. Our results go further in the following respects.
 \begin{enumerate}
@@ -305,7 +337,7 @@ The version of Theorem~\ref{thm:uniform} for cone manifolds is Corollary~\ref{co
 \section{Geometry near the singular set}
 \label{sec:geometry}
 
-In this section we collect what we need about the geometry of $(M,\Sigma)$. The main point is that $\Sigma$ has codimension two. Therefore the points close to $\Sigma$ form a set of small volume, almost every geodesic avoids $\Sigma$, and there are cutoff functions near $\Sigma$ with small energy. At the end of the section we describe the double of a polytope.
+In this section we collect what we need about the geometry of $(M,\Sigma)$ for Sections~\ref{sec:pestov}--\ref{sec:rigidity}. The main point is that $\Sigma$ has codimension two, so the $t$-neighborhood of $\Sigma$ has volume $O(t^2)$. Therefore almost every geodesic avoids $\Sigma$, and there are logarithmic cutoff functions $\psi_\eta$ near $\Sigma$ whose energy tends to zero. We also show that every point at distance $r$ from $\Sigma$ is the center of an embedded flat ball of radius $c_0 r$. On these balls there is no holonomy, so we can define the Euclidean mollifiers $S_\varepsilon$. At the end of the section we describe the double of a polytope~$Q$.
 
 \subsection{Flat cone manifolds}
 \label{subsec:cone-definition}
@@ -337,7 +369,7 @@ Let $(M,\Sigma)$ be a compact, connected, oriented flat polyhedral cone $d$-mani
 \end{enumerate}
 \end{lemma}
 
-The proof is in Appendix~\ref{app:tubes}. The power $t^2$ in part~(a) reflects that the singular strata have dimension at most $d-2$. Part~(b) says that around every $x \in M^\circ$ there is a flat ball whose radius is a fixed fraction of the distance from $x$ to~$\Sigma$.
+The proof is in Appendix~\ref{app:tubes}. Since $M$ is compact, we can cover it by finitely many Euclidean cone neighborhoods and reduce both parts to cone charts. In each chart, the singular strata have dimension at most $d-2$, which gives part~(a), and radial scaling gives the flat ball of radius $c_0 r(x)$ in part~(b).
 
 \subsection{Smoothing}
 \label{subsec:mollification}
@@ -348,8 +380,9 @@ At first we know only that eigenfunctions are square integrable. We therefore sm
 \]
 By Lemma~\ref{lem:cone-geometry}(b) there is such a ball as soon as $r(x)$ is larger than a fixed multiple of $\varepsilon$. We fix a constant $\Lambda_1 = \Lambda_1(M)$ for which this holds at all points with $r(x) \ge (\Lambda_1 - 2)\varepsilon$. There $S_\varepsilon$ has the usual properties. It does not increase the $L^2$-norm or the supremum norm, and $\|\nabla_x S_\varepsilon g\|_2 \le C_\zeta\, \varepsilon^{-1} \|g\|_2$ with a constant $C_\zeta$. For a fixed function $g \in L^2(SM^\circ,\nu)$ we even have
 \[
-\varepsilon\, \|\nabla_x S_\varepsilon g\|_2 \longrightarrow 0 \qquad (\varepsilon \to 0).
+\varepsilon\, \|\nabla_x S_\varepsilon g\|_2 \longrightarrow 0 \qquad (\varepsilon \to 0),
 \]
+because $g$ can be approximated in $L^2$ by a smooth compactly supported function whose gradient stays $O(1)$ as $\varepsilon \to 0$.
 Since $\zeta$ is radial, $S_\varepsilon$ does not depend on the choice of the flat chart, and it commutes with $\nabla_x$, with $X$, and with rotations of $v$. The precise statements are in Lemma~\ref{lem:mollifier}.
 
 \subsection{The geodesic flow and the cutoff functions}
@@ -376,7 +409,7 @@ is Borel measurable and satisfies
 
 The proof is in Appendix~\ref{app:geodesics}, and the idea is short. Suppose that a geodesic comes within distance $\Lambda\varepsilon$ of $\Sigma$ before time $T$. Then at one of the times $0, \varepsilon, 2\varepsilon, \dots$ up to $T$ it lies in the tube $\{r \le (\Lambda+1)\varepsilon\}$. There are about $T/\varepsilon$ such times, the flow preserves $\nu$, and the volume of the tube is $O(\varepsilon^2)$. This gives part~(a), and part~(b) follows when $\varepsilon$ tends to zero.
 
-Next we construct cutoff functions with small energy. They vanish near $\Sigma$ and are equal to $1$ outside a small neighborhood of it. With them we can integrate by parts in Section~\ref{sec:rigidity}, and no boundary term remains.
+Next we construct cutoff functions with small energy that vanish near $\Sigma$ and are equal to $1$ outside a small neighborhood of it. A linear cutoff of width $\eta$ is not enough, because its gradient has size $\eta^{-1}$ on a tube of volume $O(\eta^2)$, so its energy stays of order~$1$. Instead we use a logarithmic transition from $\eta^2$ to $\eta$, which reduces the energy to $O(1/\log(1/\eta))$. With these cutoffs we can integrate by parts in Section~\ref{sec:rigidity}, and no boundary term remains.
 
 \begin{lemma}[Cutoff functions]
 \label{lem:log-cutoff}
@@ -387,7 +420,7 @@ Assume $\Sigma \neq \emptyset$. There exist constants $\eta_0 = \eta_0(M) \in (0
 \end{equation}
 \end{lemma}
 
-The proof is in Appendix~\ref{app:smoothing}. Up to constants, $\psi_\eta$ is a smoothed form of the function $\log(r/\eta^2)/\log(1/\eta)$, cut off at the values $0$ and $1$. The energy of this logarithmic cutoff is $O(1/\log(1/\eta))$, because by Lemma~\ref{lem:cone-geometry}(a) the tubes $\{r \le t\}$ have volume $O(t^2)$.
+The proof is in Appendix~\ref{app:smoothing}. Up to constants, $\psi_\eta$ is a smoothed form of $\log(r/\eta^2)/\log(1/\eta)$, cut off at $0$ and $1$. On each of the roughly $\log_2(1/\eta)$ dyadic shells $\{r \sim 2^{-k}\}$ between $\eta^2/8$ and $\eta$, we have $|\nabla_x \psi_\eta|^2 \sim (2^{-k}\log(1/\eta))^{-2}$ while the shell volume is $O(2^{-2k})$ by Lemma~\ref{lem:cone-geometry}(a); hence each shell contributes $O((\log(1/\eta))^{-2})$, and summing over shells gives total energy $O(1/\log(1/\eta))$.
 
 \subsection{The double of a polytope}
 \label{subsec:double}
@@ -412,7 +445,7 @@ Let $Q \subset \mathbb{R}^d$ ($d \ge 2$) be a bounded Euclidean polytope with co
 \end{enumerate}
 \end{proposition}
 
-The proof is in Appendix~\ref{app:double}. The computations behind parts~(b) and~(c) are short. A geodesic that leaves $Q^+$ through $F_k^\circ$ with velocity $v$ enters $Q^-$ with velocity $J R_k v$, because $J R_k$ is the linear part of $\psi_k$. Folding back by $J^{-1}$ turns this into $R_k v$, which is the velocity after specular reflection at $F_k^\circ$. A loop that leaves $Q^+$ through $F_j^\circ$ and returns through $F_i^\circ$ has linear holonomy $(J R_i)^{-1} J R_j = R_i R_j$. Every pair $(i,j)$ occurs, because $\Omega$ is connected, and the products $R_i R_j$ generate $\Gamma^+(Q)$.
+The proof is in Appendix~\ref{app:double}. For part~(a), the local spherical link at each boundary point is doubled into a closed spherical cone $(d-1)$-manifold, so $M$ has the required Euclidean cone structure near $\Sigma$. The computations behind parts~(b) and~(c) are short. A geodesic that leaves $Q^+$ through $F_k^\circ$ with velocity $v$ enters $Q^-$ with velocity $J R_k v$, because $J R_k$ is the linear part of $\psi_k$. Folding back by $J^{-1}$ turns this into $R_k v$, which is the velocity after specular reflection at $F_k^\circ$. A loop that leaves $Q^+$ through $F_j^\circ$ and returns through $F_i^\circ$ has linear holonomy $(J R_i)^{-1} J R_j = R_i R_j$. Every pair $(i,j)$ occurs, because $\Omega$ is connected, and the products $R_i R_j$ generate $\Gamma^+(Q)$.
 
 \section{Identities for spherical harmonics}
 \label{sec:pestov}
@@ -428,7 +461,7 @@ On the unit sphere $S^{d-1}$ with normalized surface measure $\sigma$, let $L^2(
 \]
 Because the transition maps of $M^\circ$ lie in $SO(d) \ltimes \mathbb{R}^d$ and $\Omega_j(S^{d-1})$ is $SO(d)$-invariant, the fiberwise orthogonal projections $P_j : L^2(SM^\circ,\nu) \to L^2(M^\circ, \Omega_j)$ onto the flat subbundle of degree-$j$ fiberwise spherical harmonics are globally well-defined on $SM^\circ$. Throughout the paper, all $L^2$ inner products $\langle u, w \rangle := \int_{SM^\circ} u\,\bar{w}\, d\nu$ are linear in the first argument and conjugate-linear in the second; likewise, $C_c^\infty(M^\circ;\Omega_j)$ and $L^2(SM^\circ; TM^\circ)$ denote sections of the flat harmonic subbundle and of $\pi_M^* TM^\circ$, respectively. We write $u = \sum_{j=0}^\infty u_j$ with $u_j := P_j u$, and adopt the convention $u_k := 0$ for $k < 0$.
 
-In any flat chart on $M^\circ$, for $u_j \in C^\infty(M^\circ,\Omega_j)$, the function $X u_j = v \cdot \nabla_x u_j$ is a linear combination of products of degree-$1$ harmonics $v_a$ with degree-$j$ harmonics $\partial_{x_a} u_j$, hence lies in $\Omega_{j+1} \oplus \Omega_{j-1}$ (with $\Omega_{-1} := \{0\}$). We therefore have the globally well-defined splitting
+In any flat chart on $M^\circ$, for $u_j \in C^\infty(M^\circ,\Omega_j)$, the function $X u_j = v \cdot \nabla_x u_j$ is a linear combination of products of degree-$1$ harmonics $v_a$ with degree-$j$ harmonics $\partial_{x_a} u_j$, hence lies in $\Omega_{j+1} \oplus \Omega_{j-1}$ (with $\Omega_{-1} := \{0\}$). Indeed, for any harmonic homogeneous polynomial $p_j$ of degree $j$ on $\mathbb{R}^d$, we have $\Delta_{\mathbb{R}^d}(v_a p_j) = 2\partial_{v_a} p_j$, which is harmonic of degree $j-1$, so $\Delta_{\mathbb{R}^d}^2(v_a p_j) = 0$ and the restriction of $v_a p_j$ to $S^{d-1}$ lies in $\Omega_{j+1} \oplus \Omega_{j-1}$. We therefore have the globally well-defined splitting
 \[
 X u_j = X_+ u_j + X_- u_j, \qquad X_+ u_j := P_{j+1}(X u_j), \qquad X_- u_j := P_{j-1}(X u_j).
 \]
@@ -455,6 +488,10 @@ equipped with the norm $(\|u\|_2^2 + \|\nabla_x u\|_2^2)^{1/2}$, and write $H^{1
 
 \subsection{Pestov identities}
 \label{subsec:local-pestov}
+
+In dimension $d = 2$, the space $\Omega_j(S^1)$ for $j \ge 1$ is spanned by $e^{ij\theta}$ and $e^{-ij\theta}$. With $\partial_z = \frac{1}{2}(\partial_{x_1} - i\partial_{x_2})$ and $\partial_{\bar{z}} = \frac{1}{2}(\partial_{x_1} + i\partial_{x_2})$ as in Section~\ref{subsec:overview}, we have $X = e^{i\theta}\partial_z + e^{-i\theta}\partial_{\bar{z}}$. On $a_j(x)e^{ij\theta}$ the operator $X_+$ is $e^{i\theta}\partial_z$ and $X_-$ is $e^{-i\theta}\partial_{\bar{z}}$, while on $a_{-j}(x)e^{-ij\theta}$ the operator $X_+$ is $e^{-i\theta}\partial_{\bar{z}}$ and $X_-$ is $e^{i\theta}\partial_z$. When $j \ge 2$, the two terms of $X_+ u_j$ lie in distinct Fourier modes $e^{\pm i(j+1)\theta}$ and the two terms of $X_- u_j$ lie in distinct modes $e^{\pm i(j-1)\theta}$. The identity $\|\partial_z a\|_2 = \|\partial_{\bar{z}} a\|_2$ of Section~\ref{subsec:overview} therefore gives $\|X_+ u_j\|_2 = \|X_- u_j\|_2$ in~\eqref{eq:P2-d2}. For $j = 0$ we have $X_- u_0 = 0$, and for $j = 1$ the two lowered terms both lie in $\Omega_0$ and may cancel, so $\|X_+ u_j\|_2 = \|X_- u_j\|_2$ begins at $j = 2$.
+
+In dimension $d \ge 3$, the identities \eqref{eq:P1} and~\eqref{eq:P3} play the role of $\|\partial_z a\|_2 = \|\partial_{\bar{z}} a\|_2$. From~\eqref{eq:P1} alone we only get $\|X_- u_j\|_2^2 \le (1 + \frac{2}{2j+d-3})\|X_+ u_j\|_2^2$. Because $\sum_j \frac{2}{2j+d-3} = \infty$, the product of these factors over $j$ diverges, so \eqref{eq:P1} is not strong enough by itself to control the high modes. At each fixed $x$, the spherical-gradient part $\Pi_{\mathrm{grad}}(\nabla^\perp u_j)$ is determined explicitly by $\mathrm{div}_v(\nabla^\perp u_j)$. When we subtract $\|\Pi_{\mathrm{grad}}(\nabla^\perp u_j)\|_2^2$ from $\|\nabla^\perp u_j\|_2^2$, the remaining term is $\|\Pi_{\mathrm{div}=0}(\nabla^\perp u_j)\|_2^2 \ge 0$, and \eqref{eq:P1} becomes \eqref{eq:P2} and~\eqref{eq:P3}. In~\eqref{eq:P3} the factor in front of $\|X_+ u_j\|_2^2$ is at most $1$ for $d \ge 4$, and for $d = 3$ it is $1 + O(j^{-3})$, whose product over $j$ converges.
 
 \begin{lemma}[Pestov identities for a single mode]
 \label{lem:pestov-local}
@@ -488,7 +525,7 @@ and equivalently, dividing by the $X_-$-coefficient,
 \end{enumerate}
 \end{lemma}
 
-The proof is in Appendix~\ref{app:pestov}. It starts from the commutator $\nabla^v X - X \nabla^v = \nabla^\perp$, which has no curvature term because $M^\circ$ is flat.
+The proof is in Appendix~\ref{app:pestov}. It starts from the commutator $\nabla^v X - X \nabla^v = \nabla^\perp$, which has no curvature term because $M^\circ$ is flat. Since flat spatial derivatives commute, integration by parts in $x$ and $v$ gives $\|\nabla^v Xu\|_2^2 - \|X\nabla^v u\|_2^2 = (d-1)\|Xu\|_2^2$. On a single space $\Omega_j$ this becomes~\eqref{eq:P1}, and when we subtract the spherical-gradient part of $\nabla^\perp u_j$ we obtain~\eqref{eq:P2} and~\eqref{eq:P3}.
 
 \begin{remark}[Positivity and weak lower semicontinuity]
 \label{rem:wlsc}
@@ -521,7 +558,7 @@ Fix an integer $m \ge 0$. We define an operator $L_m$ on $H^{1,0}(SM^\circ)$ by
 \label{eq:Lm}
 (L_m u)_{j+1} := X_+ u_j - X_- u_{j+2} \quad (j \ge m), \qquad (L_m u)_k := 0 \quad (0 \le k \le m).
 \end{equation}
-For comparison, $(Xu)_{j+1} = X_+ u_j + X_- u_{j+2}$. The operator $L_m$ is local in $x$.
+For comparison, $(Xu)_{j+1} = X_+ u_j + X_- u_{j+2}$. Just as $(a+b)(a-b) = a^2 - b^2$, the opposite sign on $X_-$ removes the cross-terms between $X_+ u_j$ and $X_- u_{j+2}$ in $\langle Xu, L_m u \rangle + \langle L_m u, Xu \rangle$, so degree $j+1$ contributes $2(\|X_+ u_j\|_2^2 - \|X_- u_{j+2}\|_2^2)$ for each $j \ge m$. When we sum over $j \ge m$, each term $\|X_+ u_j\|_2^2$ is paired with $-\|X_- u_{j+2}\|_2^2$, two degrees higher. The two lowest terms $\|X_+ u_m\|_2^2 + \|X_+ u_{m+1}\|_2^2$ therefore remain unpaired, while every higher degree $j \ge m+2$ gives the difference $\|X_+ u_j\|_2^2 - \|X_- u_j\|_2^2$. We leave the starting index $m \ge 0$ free so that in Section~\ref{subsec:closure} we can sum these identities over $m$ and obtain the linear weights of~\eqref{eq:P1}. The same cancellation takes place for two functions $u$ and $\tilde{u}$ in the symmetric expression $\langle Au, L_m \tilde{u} \rangle + \langle L_m u, A\tilde{u} \rangle$. The operator $L_m$ is local in $x$.
 
 \begin{lemma}[The key identity]
 \label{lem:key-identity}
@@ -543,7 +580,7 @@ In particular, $C_m(u,u) = -2\,\mathrm{Re}\langle i\lambda u_{m+1}, X_+ u_m \ran
 \end{enumerate}
 \end{lemma}
 
-The proof is in Appendix~\ref{app:key-identity}. When we expand the two inner products in \eqref{eq:B1}, the mixed terms $\langle X_+ u_j, X_- \tilde{u}_{j+2} \rangle$ and $\langle X_- u_{j+2}, X_+ \tilde{u}_j \rangle$ cancel, because $X$ and $L_m$ contain $X_-$ with opposite signs. The terms with $\lambda$ have the form $C_j - C_{j+1}$, and their sum over $j \ge m$ is $C_m$.
+The proof is in Appendix~\ref{app:key-identity}. When we expand the two inner products in \eqref{eq:B1}, the mixed terms $\langle X_+ u_j, X_- \tilde{u}_{j+2} \rangle$ and $\langle X_- u_{j+2}, X_+ \tilde{u}_j \rangle$ cancel, because $X$ and $L_m$ contain $X_-$ with opposite signs. For the terms with $\lambda$, we integrate by parts using $(X_-)^* = -X_+$. The contribution of degree $j+1$ then has the telescoping form $C_j(u,\tilde{u}) - C_{j+1}(u,\tilde{u})$, and the sum over $j \ge m$ is $C_m(u,\tilde{u})$.
 
 \section{Eigenfunctions are plane waves}
 \label{sec:rigidity}
@@ -566,7 +603,7 @@ The proof has three parts. In Section~\ref{subsec:orbit-avg} we replace $f$ by f
 
 Fix $\lambda \in \mathbb{R}$ and a bounded measurable eigenfunction $f \in L^\infty(SM^\circ,\nu)$ with $\|f\|_\infty \le H$ satisfying $f \circ \Psi_t = e^{i\lambda t} f$ in $L^2(SM^\circ,\nu)$ for all $t \in \mathbb{R}$. Let $A := X - i\lambda$ (formally skew-adjoint: $A^* = -A$ on $C_c^\infty(SM^\circ)$).
 
-Let $S_\varepsilon$ be the smoothing operator and $\Lambda_1$ the constant of Section~\ref{subsec:mollification}. As in \cite{OpenAI2026b} (see also \cite{Hu2026b}), we discard the orbits that come close to $\Sigma$, average over time, and then smooth. Fix $s \in (0,1)$. For $\varepsilon \in (0,s/2)$ put $T_\varepsilon := s/\varepsilon > 2$ and
+Let $S_\varepsilon$ be the smoothing operator and $\Lambda_1$ the constant of Section~\ref{subsec:mollification}. As in \cite{OpenAI2026b} (see also \cite{Hu2026b}), we discard the orbits that come close to $\Sigma$, average over a time interval $[0,T]$, and then smooth at scale $\varepsilon$. The length $T$ must satisfy two opposite bounds. By Lemma~\ref{lem:full-measure-flow}(a), the orbits that enter the $\Lambda_1\varepsilon$-neighborhood of $\Sigma$ during $[0,T]$ have measure $O(T\varepsilon)$, so $g_\varepsilon$ stays close to $f$ only if $T \le s/\varepsilon$ with $s$ small. On the other hand, $\|A g_\varepsilon\|_2$ is of order $1/T$ while $\|\nabla_x w_\varepsilon\|_2$ is of order $1/\varepsilon$, so the product $\|A w_\varepsilon\|_2 \|\nabla_x w_\varepsilon\|_2$ remains bounded only if $T \ge s/\varepsilon$. We therefore fix $s \in (0,1)$ and, for $\varepsilon \in (0,s/2)$, put $T_\varepsilon := s/\varepsilon > 2$ and
 \[
 G_\varepsilon := \bigl\{(x,v) \in \mathcal{R} : r(\pi_M(\Psi_t(x,v))) \ge \Lambda_1\varepsilon \text{ for all } t \in [0,T_\varepsilon]\bigr\},
 \]
@@ -574,6 +611,7 @@ G_\varepsilon := \bigl\{(x,v) \in \mathcal{R} : r(\pi_M(\Psi_t(x,v))) \ge \Lambd
 g_\varepsilon(x,v) := \frac{1}{T_\varepsilon} \int_0^{T_\varepsilon} e^{i\lambda t}\, (f \mathbf{1}_{G_\varepsilon})\bigl(\Psi_{-t}(x,v)\bigr)\, dt, \qquad
 w_\varepsilon := S_\varepsilon g_\varepsilon.
 \]
+If we move $(x,v)$ along its geodesic by $\tau$, then the integral in $e^{-i\lambda\tau} g_\varepsilon(\Psi_\tau(x,v))$ shifts from $[0, T_\varepsilon]$ to $[-\tau, T_\varepsilon - \tau]$. When we differentiate at $\tau = 0$ to compute $A g_\varepsilon = (X - i\lambda) g_\varepsilon$, the interior of the interval cancels, and only the boundary values at $0$ and $T_\varepsilon$ remain, divided by $T_\varepsilon = s/\varepsilon$. Since $|f| \le H$, this gives $\|A g_\varepsilon\|_2 = O(\varepsilon)$. The mollifier $S_\varepsilon$ preserves this bound and produces a function $w_\varepsilon$ that is smooth in $x$ and supported away from $\Sigma$.
 
 \begin{lemma}[Averaged eigenfunctions]
 \label{lem:orbit-avg}
@@ -594,12 +632,21 @@ Moreover, every spherical-harmonic mode $(w_\varepsilon)_j = P_j w_\varepsilon$ 
 \end{enumerate}
 \end{lemma}
 
-The proof is in Appendix~\ref{app:smoothing}. Part~(a) is Lemma~\ref{lem:full-measure-flow}(a) at time $T_\varepsilon$. In part~(c) we apply $A$ to an average over an orbit segment of length $T_\varepsilon$. Only the values at the two endpoints remain, and they are divided by $T_\varepsilon$.
+The proof is in Appendix~\ref{app:smoothing}. Part~(a) is Lemma~\ref{lem:full-measure-flow}(a) at time $T_\varepsilon = s/\varepsilon$. Part~(b) compares $g_\varepsilon$ with $f$ using $f \circ \Psi_{-t} = e^{-i\lambda t} f$. Parts~(c) and~(d) follow from the endpoint differentiation above and the fact that $A$ commutes with $S_\varepsilon$.
 
 \subsection{Two smoothing scales}
 \label{subsec:two-radius}
 
-The functions $w_\varepsilon$ satisfy the eigenfunction equation up to an error of order $\varepsilon$, but their gradient may be as large as $1/\varepsilon$. The product of the two is bounded, but it need not tend to zero. The bound is enough to control each mode separately: for each $m$ the norms $\|\nabla_x (w_\varepsilon)_m\|_2$ are bounded uniformly in $\varepsilon$ (Lemma~\ref{lem:single-scale}). To obtain an identity in the limit we pair two of these functions with very different scales $\varepsilon \ll \delta$. In this way each error is multiplied by the gradient of the other function. The error at scale $\varepsilon$ is multiplied by a gradient at scale $\delta$. If we keep $\delta$ fixed and let $\varepsilon$ tend to zero, then this product tends to zero. Afterwards we let $\delta$ tend to zero. In the other product the gradient is now that of $S_\delta w$ for a fixed function $w$, and $\delta$ times this gradient tends to zero.
+The functions $w_\varepsilon$ satisfy the eigenfunction equation up to an error $\|A w_\varepsilon\|_2 = O(\varepsilon)$, but their gradient $\|L_m w_\varepsilon\|_2 \le \sqrt{2}\,\|\nabla_x w_\varepsilon\|_2$ may be as large as $O(\varepsilon^{-1})$. If we set $u = \tilde{u} = w_\varepsilon$ in~\eqref{eq:B1}, then the product of the two is bounded, but it need not tend to zero. The bound is enough to control each mode separately: for each $m$ the norms $\|\nabla_x (w_\varepsilon)_m\|_2$ are bounded uniformly in $\varepsilon$ (Lemma~\ref{lem:single-scale}), though the error terms do not vanish.
+
+To obtain an identity in the limit, we instead take two different scales $\varepsilon \ll \delta$ and set $u = w_\varepsilon$ and $\tilde{u} = w_\delta$ in~\eqref{eq:B1}. Since $A w_\delta = S_\delta(A g_\delta)$ and $S_\delta$ is self-adjoint and commutes with $L_m$, we have $\langle L_m w_\varepsilon, A w_\delta \rangle = \langle L_m(S_\delta w_\varepsilon), A g_\delta \rangle$. The single-scale and two-scale error terms then behave as follows:
+\begin{align*}
+|\langle A w_\varepsilon, L_m w_\varepsilon \rangle| &\lesssim \varepsilon \cdot \varepsilon^{-1} = O(1), \\
+|\langle A w_\varepsilon, L_m w_\delta \rangle| &\lesssim \varepsilon/\delta \xrightarrow{\,\varepsilon \to 0\,} 0, \\
+\lim_{\varepsilon \to 0} |\langle L_m w_\varepsilon, A w_\delta \rangle|
+&= |\langle L_m(S_\delta w), A g_\delta \rangle| \lesssim \delta\,\|\nabla_x S_\delta w\|_2 \xrightarrow{\,\delta \to 0\,} 0.
+\end{align*}
+In the last line we keep $\delta$ fixed and let $\varepsilon \to 0$ along a weakly convergent subsequence $w_{\varepsilon_n} \rightharpoonup w$. Then $w_\varepsilon$ is replaced by the fixed function $w \in L^2$, so when we afterwards let $\delta \to 0$, the product $\delta\,\|\nabla_x S_\delta w\|_2$ tends to zero by Section~\ref{subsec:mollification}. Both error terms therefore vanish in the iterated limit, and we obtain~\eqref{eq:B2} for $w$.
 
 \begin{proposition}[The limit identity]
 \label{prop:B2}
@@ -615,7 +662,7 @@ Fix $s \in (0,1)$. There exist a sequence $\varepsilon_n \downarrow 0$ and a fun
 \end{enumerate}
 \end{proposition}
 
-The proof is in Appendix~\ref{app:limit}. Its main step is as follows. We put $u = w_\varepsilon$ and $\tilde{u} = w_\delta$ in \eqref{eq:B1}. The absolute value of the first term on the right-hand side is at most $\|A w_\varepsilon\|_2\, \|L_m w_\delta\|_2$. For fixed $\delta$ it tends to zero with $\varepsilon$, because $\|A w_\varepsilon\|_2 = O(\varepsilon)$. Since $A w_\delta = S_\delta(A g_\delta)$, the second term is equal to $\langle L_m(S_\delta w_\varepsilon), A g_\delta \rangle$. When $\varepsilon$ tends to zero, $w_\varepsilon$ is replaced by its weak limit $w$. The absolute value of the resulting term is at most $\sqrt{2}\, \|\nabla_x S_\delta w\|_2\, \|A g_\delta\|_2 = O(\delta\, \|\nabla_x S_\delta w\|_2)$, and this tends to zero with $\delta$, because $w$ is a fixed function in $L^2$. The third term tends to $-C_m(w,w) = 2\,\mathrm{Re}\langle i\lambda w_{m+1}, X_+ w_m \rangle$. The left-hand side of \eqref{eq:B2} is the expression $Q_m(w,w)$. To pass to the weak limit there, we use \eqref{eq:P3-short} to write $Q_m$ in terms of squares of norms.
+The proof is in Appendix~\ref{app:limit}. We put $u = w_\varepsilon$ and $\tilde{u} = w_\delta$ in~\eqref{eq:B1} and take the iterated limit $\varepsilon \to 0$ followed by $\delta \to 0$. As explained above, the first two terms on the right-hand side tend to zero, while the third term tends to $-C_m(w,w) = 2\,\mathrm{Re}\langle i\lambda w_{m+1}, X_+ w_m \rangle$. On the left-hand side, we use~\eqref{eq:P3-short} to write $Q_m(w_\varepsilon, w_\delta)$ as a Hilbert-space inner product of first-derivative vectors, up to a small summable remainder when $d = 3$ that is controlled beforehand by a weighted version of~\eqref{eq:B1} in Appendices~\ref{app:key-identity}--\ref{app:limit}. In any Hilbert space, if $x_\varepsilon \rightharpoonup x$ weakly, then $\lim_{\delta \to 0}\lim_{\varepsilon \to 0}\langle x_\varepsilon, x_\delta \rangle = \lim_{\delta \to 0}\langle x, x_\delta \rangle = \|x\|^2$. The iterated weak limit on the left-hand side therefore gives $Q_m(w,w)$ with equality.
 
 \subsection{Cancellation between the modes}
 \label{subsec:closure}
@@ -663,6 +710,8 @@ Applying \eqref{eq:mode-ibp} to each $m = 0,\dots,J$ and shifting the index $j =
 Since $X_- w_1 = i\lambda w_0$ and $X_+ w_{j-1} + X_- w_{j+1} = i\lambda w_j$ for every $j \ge 1$ (Proposition~\ref{prop:B2}(a)), each summand equals $\lambda^2 \|w_j\|_2^2$, proving \eqref{eq:finite-M-rhs}. Setting $m = 0$ in \eqref{eq:mode-ibp} gives $\mathrm{Re}\langle i\lambda w_1, X_+ w_0 \rangle = \mathrm{Re}\langle i\lambda w_0, X_- w_1 \rangle = \lambda^2 \|w_0\|_2^2 = \|X_- w_1\|_2^2$, proving \eqref{eq:m0-rhs}.
 \end{proof}
 
+When $\lambda = 0$ and $d \neq 3$, the conclusion follows at once from~\eqref{eq:B2}. Put $a_k := \|X_+ w_k\|_2^2$ and $b_k := \|X_- w_k\|_2^2$. At index $m$, the identity~\eqref{eq:B2} then reads $a_m + a_{m+1} + \sum_{k=m+2}^\infty (a_k - b_k) = 0$. For $d \neq 3$, every difference $a_k - b_k$ with $k \ge 2$ is nonnegative: it is zero when $d = 2$ by~\eqref{eq:P2-d2}, and nonnegative when $d \ge 4$ by~\eqref{eq:P3-short}. When $d \ge 5$, each difference bounds a positive multiple of $a_k$, so the single identity~\eqref{eq:B2} at $m = 0$ already gives $a_k = 0$ for all $k$. In every case $d \neq 3$ we get $a_m = 0$ for all $m \ge 0$. Since $b_1 = 0$ by~\eqref{eq:m0-rhs} and $b_k = a_{k-2} = 0$ for $k \ge 2$, identities~\eqref{eq:P1} and~\eqref{eq:mode-grad-norm} give $\nabla_x w_k = 0$ for every $k$. For general $\lambda$, and also for $d = 3$, the right-hand side of~\eqref{eq:B2} need not have a fixed sign. We therefore take the sum $2\sum_{m=0}^J \eqref{eq:B2}_m$, whose right-hand side is $\lambda^2\sum_{j=0}^J \|w_j\|_2^2$ plus a boundary term by Lemma~\ref{lem:finite-M-rhs}. When $d \ge 3$, we also add $(d-3)\,\eqref{eq:B2}_0$ so that the coefficients of $a_k$ and $b_k$ on the left-hand side match the weights $2k+d-1$ and $-(2k+d-3)$ of~\eqref{eq:P1} up to $2b_k$.
+
 \begin{proof}[Proof of Proposition~\ref{prop:transverse-rigidity}]
 For any $f \in L^2(SM^\circ,\nu)$ satisfying $f \circ \Psi_t = e^{i\lambda t} f$ in $L^2(\nu)$ for all $t \in \mathbb{R}$, we have $|f| \circ \Psi_t = |f|$ a.e., so the bounded truncations $f_N := f \mathbf{1}_{\{|f| \le N\}} \in L^\infty(SM^\circ,\nu)$ also satisfy $f_N \circ \Psi_t = e^{i\lambda t} f_N$. Since $f_N \to f$ strongly in $L^2(\nu)$, establishing $\nabla_x f_N = i\lambda v f_N$ distributionally for all $N$ immediately passes to $\nabla_x f = i\lambda v f$ (and hence $\nabla^\perp f = 0$) as $N \to \infty$. We therefore assume $f \in L^\infty(SM^\circ,\nu)$ with $\|f\|_\infty \le H$.
 
@@ -682,7 +731,7 @@ Dropping $2\|X_+ w_{J+1}\|_2^2 \ge 0$ and letting $J \to \infty$, since $|\mathr
 \[
 2\sum_{m=0}^J \eqref{eq:B2}_m + (d-3)\,\eqref{eq:B2}_0 .
 \]
-The term $a_k$ occurs in \eqref{eq:B2}$_m$ for $m \le k$, and $b_k$ occurs for $m \le k-2$. So for $2 \le k \le J$ the coefficient of $a_k$ is $2k+d-1$, and that of $b_k$ is $-(2k+d-3)+2$. By \eqref{eq:P1} these terms add up to $\|\nabla^\perp w_k\|_2^2 + 2 b_k$. The right-hand side is given by Lemma~\ref{lem:finite-M-rhs}. For $d \ge 4$ the terms with $k > J$ are nonnegative, and for $d = 3$ their negative part tends to zero as $J \to \infty$. In the limit we obtain
+The term $a_k$ occurs in \eqref{eq:B2}$_m$ for $0 \le m \le k$ ($k+1$ times), and $-b_k$ occurs for $0 \le m \le k-2$ ($k-1$ times). Thus $2\sum_{m=0}^J \eqref{eq:B2}_m$ gives $a_k$ the weight $2k+2$ and $b_k$ the weight $-(2k-2)$, and adding $(d-3)\,\eqref{eq:B2}_0$ shifts these to $2k+d-1$ and $-(2k+d-3)+2$ for every $2 \le k \le J$. By \eqref{eq:P1} these terms add up to $\|\nabla^\perp w_k\|_2^2 + 2 b_k$. On the right-hand side, Lemma~\ref{lem:finite-M-rhs} turns $2\sum_{m=0}^J$ into $\lambda^2\sum_{j=0}^J \|w_j\|_2^2$ plus a vanishing boundary term, while $(d-3)\,\eqref{eq:B2}_0$ contributes $(d-3)b_1$ by~\eqref{eq:m0-rhs}, cancelling the matching $k = 1$ term on the left. For $d \ge 4$ the terms with $k > J$ are nonnegative, and for $d = 3$ their negative part tends to zero as $J \to \infty$. In the limit we obtain
 \begin{equation}
 \label{eq:step-B}
 \sum_{k=0}^\infty \|\nabla^\perp w_k\|_2^2 + 2\sum_{k=1}^\infty b_k \le \lambda^2 \|w\|_2^2 < \infty.
@@ -716,13 +765,13 @@ By Proposition~\ref{prop:transverse-rigidity} an eigenfunction is a plane wave i
 \subsection{The absence of nonzero frequencies}
 \label{subsec:cone-wm}
 
-Let $(M,\Sigma)$ be a compact, connected, oriented flat polyhedral cone $d$-manifold ($d \ge 2$). Fix a base point $x_0 \in M^\circ$ with an oriented orthonormal frame $F_0$, let $\widetilde{M^\circ}$ be the universal cover of $M^\circ$, and let $\mathrm{dev} : \widetilde{M^\circ} \to \mathbb{R}^d$ be the oriented flat developing map (a local isometry) with affine holonomy homomorphism
+Let $(M,\Sigma)$ be a compact, connected, oriented flat polyhedral cone $d$-manifold ($d \ge 2$). Fix a base point $x_0 \in M^\circ$ with an oriented orthonormal frame $F_0$, and let $\widetilde{M^\circ}$ be the universal cover of $M^\circ$. Let $\mathrm{dev} : \widetilde{M^\circ} \to \mathbb{R}^d$ be the oriented flat developing map (a local isometry that unfolds $M^\circ$ into $\mathbb{R}^d$ so that geodesics become straight lines), with affine holonomy homomorphism
 \[
 \mathrm{hol}_{\mathrm{aff}} : \pi_1(M^\circ, x_0) \to SO(d) \ltimes \mathbb{R}^d, \qquad \mathrm{dev}(\gamma \cdot z) = R_\gamma \mathrm{dev}(z) + t_\gamma.
 \]
 Here the group law on $O(d) \ltimes \mathbb{R}^d$ is $(R_1, t_1)(R_2, t_2) = (R_1 R_2, R_1 t_2 + t_1)$ with inverse $(R, t)^{-1} = (R^{-1}, -R^{-1} t)$, and $\mathrm{Hol}(M^\circ) := \{R_\gamma : \gamma \in \pi_1(M^\circ, x_0)\} \subset SO(d)$ is the linear holonomy group.
 
-In a flat chart an eigenfunction has the form $c(v)\, e^{i\lambda x \cdot v}$. A loop in $M^\circ$ changes the chart by a rigid motion, and this gives a relation between $c(v)$ and $c(R^{-1}v)$. The next lemma shows that for $\lambda \neq 0$ such relations are possible only if all these rigid motions have a common fixed point.
+In a flat chart an eigenfunction has the form $c(v)\, e^{i\lambda x \cdot v}$. When $\lambda \neq 0$, the phase $e^{i\lambda x \cdot v}$ depends on the position $x$ in the unfolding. If we follow this formula around a loop with holonomy $(R,t)$, then $c(v)$ and $c(R^{-1}v)$ differ by the phase factor $e^{-i\lambda t \cdot v}$, which determines the translation $t$. When we average over the compact closure of the linear holonomy group, we obtain a barycenter $q_0 \in \mathbb{R}^d$ that is fixed by every affine holonomy motion.
 
 \begin{lemma}[Cocycles in orthogonal groups]
 \label{lem:haar-cocycle}
@@ -748,7 +797,7 @@ We also recall the well-known fact that a flow without nonconstant eigenfunction
 Let $U_t$ be a strongly continuous unitary Koopman group on $L^2(\mathcal{X},\mathfrak{m})$ associated with a measure-preserving flow $T_t$ on a probability space $(\mathcal{X},\mathfrak{m})$. If, for every $\lambda \in \mathbb{R}$, every $f \in L^2(\mathcal{X},\mathfrak{m})$ satisfying $U_t f = e^{i\lambda t} f$ for all $t \in \mathbb{R}$ is constant $\mathfrak{m}$-a.e., then $T_t$ is weakly mixing (i.e., $T_t \times T_t$ is ergodic on $(\mathcal{X} \times \mathcal{X}, \mathfrak{m} \otimes \mathfrak{m})$).
 \end{lemma}
 
-The proof uses the Hilbert--Schmidt operator of an invariant kernel and is in Appendix~\ref{app:groups}.
+The proof is in Appendix~\ref{app:groups}: after subtracting its mean (and using ergodicity), a nonconstant invariant function $K(x,y)$ on $\mathcal{X} \times \mathcal{X}$ defines a nonzero compact Hilbert--Schmidt integral operator $T$ on mean-zero functions $L^2_0(\mathcal{X},\mathfrak{m})$ commuting with $U_t$, and any positive eigenspace of $T^* T$ is finite-dimensional and $U_t$-invariant, hence contains a nonconstant eigenfunction of $U_t$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:cone-rigidity}]
 \emph{Proof of (a):} At $\lambda = 0$, if $f \in E_0(U)$, then Proposition~\ref{prop:transverse-rigidity} gives $\nabla_x f = 0$ distributionally on every flat chart $V \subset M^\circ$. Pairing $\nabla_x f = 0$ with $\varphi(x)\overline{Y_\alpha(v)}$ for an orthonormal spherical-harmonic basis $\{Y_\alpha\}$ of $L^2(S^{d-1},\sigma)$ shows each harmonic coefficient of $f$ is locally constant on $M^\circ$, so $f$ is locally parallel: on every connected flat chart $V \subset M^\circ$, $f(x,v) = c_V(v)$ a.e. Parallel continuation from $x_0$ identifies $f$ with a single profile $c \in L^2(S^{d-1},\sigma)$ satisfying $c(R_\gamma v) = c(v)$ a.e.\ for all $\gamma \in \pi_1(M^\circ, x_0)$, i.e., $c \in L^2(S^{d-1},\sigma)^{\mathrm{Hol}(M^\circ)}$. Conversely, every $c \in L^2(S^{d-1},\sigma)^{\mathrm{Hol}(M^\circ)}$ extends uniquely by parallel transport to a globally well-defined $U_t$-invariant function in $L^2(SM^\circ,\nu)$ of the same norm.
@@ -806,6 +855,8 @@ The following criterion for reflection groups is classical, see \cite{EatonPerlm
 Let $d \ge 2$, let $S \subset S^{d-1}$ be a subset of unit vectors, and let $\Gamma := \langle r_u : u \in S \rangle \subset O(d)$ be the subgroup generated by the hyperplane reflections $r_u := I - 2 u u^{\mathsf{T}}$. Then $\Gamma$ is dense in $O(d)$ if and only if $\Gamma$ is infinite and acts irreducibly on $\mathbb{R}^d$.
 \end{theorem}
 
+In Appendix~\ref{app:groups}, the proof proceeds as follows. Because $\Gamma$ is infinite, its closure $G \subset O(d)$ is a compact Lie group of positive dimension, so its Lie algebra $\mathfrak{g} \subset \mathfrak{so}(d)$ is nonzero. Conjugating the identity component $G^\circ$ by the reflections $r_u$ forces a maximal subspace $W \subset \mathbb{R}^d$ with $\mathfrak{so}(W) \subset \mathfrak{g}$ to be $\Gamma$-invariant; irreducibility gives $W = \mathbb{R}^d$, hence $G^\circ = SO(d)$ and $G = O(d)$.
+
 \begin{proof}[Proof of Theorems~\ref{thm:polytope-wm} and~\ref{thm:polytope-spectrum}]
 Let $(M,\Sigma)$ be the oriented flat double of $Q$ constructed in Proposition~\ref{prop:polytope-double}, with $2$-to-$1$ measure-preserving folding map $\Pi : SM^\circ_{\mathrm{int}} \to \Omega \times S^{d-1}$ (defined on the open dense subset $SM^\circ_{\mathrm{int}} = S(\mathrm{int}(Q^+)) \sqcup S(\mathrm{int}(Q^-))$ of full $\nu$-measure) intertwining $\Psi_t$ with $\Phi_t$ and linear holonomy $\mathrm{Hol}(M^\circ) = \Gamma^+(Q) := \Gamma(Q) \cap SO(d)$. Let $\iota : SM^\circ_{\mathrm{int}} \to SM^\circ_{\mathrm{int}}$ be the deck involution exchanging $\mathrm{int}(Q^+)$ and $\mathrm{int}(Q^-)$ ($\iota(x^+,v) = (J(x)^-, Jv)$), so that $\Pi^*$ identifies $L^2(Q \times S^{d-1}, \mu_Q)$ isometrically with the $\iota$-invariant subspace of $L^2(SM^\circ,\nu)$.
 
@@ -834,11 +885,20 @@ Now let $\phi \in C(Q^k)$. The difference of $\phi$ and its mean is orthogonal t
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:container}]
-We have $m_t(A) = \langle \mathbf{1}_A \circ \Phi_t, \rho \rangle$, where $\mathbf{1}_A$ is regarded as a function on $Q \times S^{d-1}$. First let $\rho \in L^2$. For $\phi \in C(Q)$ let $\phi_0$ be the difference of $\phi$ and its mean over $Q$. Then $\phi_0$ is orthogonal to all functions of $v$ alone, and so by Theorem~\ref{thm:polytope-spectrum} it is orthogonal to all eigenfunctions of the flow. Hence the spectral measure of $\phi_0$ has no atoms, and by Wiener's lemma
+We have $m_t(A) = \langle \mathbf{1}_A \circ \Phi_t, \rho \rangle$, where $\mathbf{1}_A$ is regarded as a function on $Q \times S^{d-1}$. Choose a countable sequence $\{\phi_k\}_{k \ge 1} \subset C(Q)$ dense in $L^2(Q)$ and a sequence of bounded densities $\{\rho_m\}_{m \ge 1} \subset L^2(Q \times S^{d-1}, \mu_Q)$ with $\|\rho_m - \rho\|_{L^1(\mu_Q)} \to 0$. For each $k \ge 1$, let $\phi_{k,0}$ be the difference of $\phi_k$ and its mean over $Q$. Then $\phi_{k,0}$ is orthogonal to all functions of $v$ alone, and so by Theorem~\ref{thm:polytope-spectrum} it is orthogonal to all eigenfunctions of the flow. Hence the spectral measure of $\phi_{k,0}$ has no atoms, and by Wiener's lemma
 \[
-\frac{1}{T} \int_0^T |\langle \phi_0 \circ \Phi_t, \rho \rangle|^2\, dt \longrightarrow 0 \qquad (T \to \infty).
+\frac{1}{T} \int_0^T |\langle \phi_{k,0} \circ \Phi_t, \rho_m \rangle|^2\, dt \longrightarrow 0 \qquad (T \to \infty).
 \]
-So $\langle \phi_0 \circ \Phi_t, \rho \rangle$ tends to zero along a set of times of density one. For countably many functions $\phi$ there is a common set $J$ of density one, and we choose these functions so that they are dense in $L^2(Q)$. Since $|\langle (\mathbf{1}_A - \phi) \circ \Phi_t, \rho \rangle| \le \|\mathbf{1}_A - \phi\|_2 \|\rho\|_2$ for all $t$, the claim follows for all measurable sets $A$. In general, $\rho$ is the limit in $L^1$ of a sequence of densities in $L^2$. If we replace $\rho$ by one of them, $m_t(A)$ changes by at most their distance in $L^1$. Again one set $J$ serves for the whole sequence.
+Thus for each pair $(k,m)$ there exists a measurable set $J_{k,m} \subset [0,\infty)$ of density one along which $\langle \phi_{k,0} \circ \Phi_t, \rho_m \rangle \to 0$. Enumerate $\{J_{k,m}\}$ as $\{I_r\}_{r \ge 1}$, set $T_1 := 1$, and inductively for $n \ge 2$ choose $T_n \ge 2^n T_{n-1}$ so that $|[0,T] \setminus \bigcap_{r=1}^{n-1} I_r| / T \le 2^{-n}$ for all $T \ge T_n$ (possible because each finite intersection $\bigcap_{r=1}^{n-1} I_r$ has density one). Define the diagonal set $J := \bigcup_{n=2}^\infty \bigl([T_n, T_{n+1}) \cap \bigcap_{r=1}^{n-1} I_r\bigr)$. For every $T \in [T_n, T_{n+1})$ ($n \ge 3$),
+\[
+[0,T] \setminus J \;\subset\; [0, T_{n-1}) \;\cup\; \Bigl([0, T_n) \setminus \bigcap_{r=1}^{n-2} I_r\Bigr) \;\cup\; \Bigl([0, T] \setminus \bigcap_{r=1}^{n-1} I_r\Bigr),
+\]
+so $|[0,T] \setminus J| / T \le 2^{-n} + 2^{-(n-1)} + 2^{-n} = 2^{2-n} \to 0$, and $J$ has density one. Moreover, $J \cap [T_{r+1}, \infty) \subset I_r$ for every $r \ge 1$, so $\langle \phi_{k,0} \circ \Phi_t, \rho_m \rangle \to 0$ along $t \in J$ for all $k, m \ge 1$. For any measurable set $A \subset Q$, putting $\psi_A := \mathbf{1}_A - \mathrm{Vol}_d(A)/\mathrm{Vol}_d(Q)$, we have
+\[
+\bigl|m_t(A) - \mathrm{Vol}_d(A)/\mathrm{Vol}_d(Q)\bigr|
+\le \|\rho - \rho_m\|_{L^1(\mu_Q)} + \|\psi_A - \phi_{k,0}\|_2 \|\rho_m\|_2 + \bigl|\langle \phi_{k,0} \circ \Phi_t, \rho_m \rangle\bigr|.
+\]
+Choosing $m$ large and then $k$ so that $\|\psi_A - \phi_{k,0}\|_2 \|\rho_m\|_2$ is arbitrarily small yields $m_t(A) \to \mathrm{Vol}_d(A)/\mathrm{Vol}_d(Q)$ as $t \to \infty$ along $t \in J$.
 \end{proof}
 
 The next corollary describes the ergodic components of the billiard flow in every polytope.
@@ -859,7 +919,7 @@ and this is the mean of $\phi$ over $Q \times Kv$. By Birkhoff's theorem the tim
 \section{The one-dimensional gases}
 \label{sec:hard-point}
 
-In this section we prove Theorems~\ref{thm:hard-point-gas} and~\ref{thm:ring-gas}. We compute the angles between the facets of the two tables and compare them with the angles that occur in finite reflection groups. Then Theorem~\ref{thm:polytope-wm} gives the result.
+In this section we prove Theorems~\ref{thm:hard-point-gas} and~\ref{thm:ring-gas}. In the coordinates $y_k = \sqrt{m_k}\, x_k$, the kinetic energy is Euclidean and the configuration space is a simplex. Its non-adjacent facets are orthogonal, and its adjacent dihedral angles depend only on the mass ratios $m_k/m_{k+1}$. For two particles between walls ($d = 2$), the dihedral groups $I_2(q)$ allow every angle $\pi/q$, so there are infinitely many exceptional mass ratios. For $d \ge 3$, Coxeter's classification of finite irreducible reflection groups allows only the root angles $\pi/2$, $\pi/3$, and $\pi/4$, together with $\pi/5$ and $2\pi/5$ in $H_3$ and $H_4$. When the reflection group is finite, these angles lead to a short recurrence for the mass ratios, and for all other masses Theorem~\ref{thm:polytope-wm} gives the result.
 
 \subsection{Angles in finite reflection groups}
 \label{subsec:root-angles}
@@ -873,7 +933,7 @@ Let $W \subset O(d)$ ($d \ge 3$) be a finite irreducible reflection group, and l
 \end{enumerate}
 \end{lemma}
 
-The proof is in Appendix~\ref{app:root-angles}.
+The proof is in Appendix~\ref{app:root-angles}. In the crystallographic types of rank $d \ge 3$, the product of the two Cartan integers is $4(u \cdot v)^2 \in \{0,1,2\}$, because a squared root-length ratio of $3$ occurs only in rank~$2$ for~$G_2$. In $H_3$ and $H_4$, the group acts transitively on the unit roots, which are the vertices of the icosidodecahedron and of the $600$-cell. Their coordinates then give $(u \cdot v)^2 \in \{0, \frac{1}{4}, \frac{3 \pm \sqrt{5}}{8}\}$.
 
 \subsection{The gas between two walls}
 \label{subsec:interval-gas}
@@ -931,6 +991,7 @@ We have $n_i \cdot n_j = 0$ if $i$ and $j$ are different and not neighbors modul
 c_k^2 = p_k(1 - p_{k+1}) \quad (k \in \mathbb{Z}/N\mathbb{Z}), \qquad
 \prod_{k=1}^N \frac{1 - p_k}{p_k} = \prod_{k=1}^N \frac{m_{k+1}}{m_k} = 1.
 \end{equation}
+Because the indices are cyclic modulo~$N$, the product $\prod_{k=1}^N c_k^2 = \prod_{k=1}^N p_k(1 - p_{k+1})$ can be regrouped as $\prod_{k=1}^N p_k(1 - p_k)$. In every crystallographic case we have $c_k^2 \ge \frac{1}{4}$, so the AM--GM inequality gives $p_k = \frac{1}{2}$ for all~$k$, and all masses are equal.
 
 \begin{proof}[Proof of Theorem~\ref{thm:ring-gas}]
 \emph{Step 1 (Irreducibility):} Any $N - 1$ of the normals $n_1, \dots, n_N$ form a basis of $H_0 \cong \mathbb{R}^{N-1}$, and $n_k \cdot n_{k+1} < 0$ for every $k \in \mathbb{Z}/N\mathbb{Z}$. By the same argument as in Theorem~\ref{thm:hard-point-gas}, $\Gamma_{\mathrm{ring}} := \langle R_1,\dots,R_N \rangle \subset O(N-1)$ is irreducible for every $(m_1,\dots,m_N) \in \mathbb{R}_{>0}^N$. By Theorem~\ref{thm:polytope-wm}, ergodicity and weak mixing hold if and only if $\Gamma_{\mathrm{ring}}$ is infinite.
@@ -947,50 +1008,50 @@ Equality must hold at every factor, forcing $p_k = \frac{1}{2}$ for all $k$, i.e
 \section{Discussion}
 \label{sec:discussion}
 
-For flat walls, ergodicity already implies weak mixing, and both are decided by the directions of the walls. The proof is soft at one point: it compares two smoothing scales and passes to a limit, and therefore it gives no rate. 
+In polyhedral billiards, ergodicity and weak mixing coincide and depend only on the wall directions. Because our argument compares two smoothing scales and takes a weak limit, it is purely qualitative and yields no rate of equidistribution.
 
-The exceptional gases are not all of the same kind. For equal masses, and for $(6,2,1,3)$ and $(3,1,2,6)$, every angle between two walls of the table is of the form $\pi/k$ with an integer $k$. Then the mirror images of the table tile the space, and the motion unfolds to a straight line on a flat torus. Every other exceptional table has two walls that meet at the angle $2\pi/5$. Its mirror images overlap, and the reflections in its walls do not generate a discrete group. So the flow can fail to be ergodic although no such unfolding exists.
+Among the exceptional hard-point gases, two geometries occur. For equal masses, as well as for $(6,2,1,3)$ and $(3,1,2,6)$, every dihedral angle between walls has the form $\pi/k$ for an integer $k$; reflected copies of the simplex tile Euclidean space, and the billiard unfolds to straight-line motion on a flat torus. Every remaining exceptional gas has two walls meeting at $2\pi/5$, so the reflected copies overlap. Its linear reflection group is finite, while the affine group generated by the reflections in its walls is not discrete. Non-ergodicity can therefore arise even when no torus unfolding exists.
 
-For some exceptional masses the corresponding quantum system can be solved exactly. Olshanii and Jackson \cite{OlshaniiJackson2015} did this for the masses $(6,2,1,3)$ between two walls, with the affine reflection group $\widetilde{F}_4$. Scoquart, Seaward, Jackson, and Olshanii \cite{ScoquartEtAl2016} found solvable systems on the line and the half-line that belong to $H_3$ and $H_4$. Harshman et al.\ \cite{HarshmanEtAl2017} used finite Coxeter groups to treat particles in a harmonic trap, and they gave numerical evidence for quantum ergodicity when the same masses are arranged in a different order. Whether a quantum model is solvable, whether the reflection group is finite, and whether the classical flow is ergodic are three different questions. Theorems~\ref{thm:hard-point-gas} and~\ref{thm:ring-gas} list all masses for which the reflection group is finite, and they show that the classical flow is weakly mixing for all other masses.
+Several of the exceptional mass choices correspond to integrable quantum models. Olshanii and Jackson \cite{OlshaniiJackson2015} solved the quantum system for masses $(6,2,1,3)$ between two walls using the affine group $\widetilde{F}_4$, and Scoquart, Seaward, Jackson, and Olshanii \cite{ScoquartEtAl2016} identified further solvable cases associated with $H_3$ and $H_4$. Harshman et al.\ \cite{HarshmanEtAl2017} also applied finite Coxeter groups to trapped one-dimensional particles, reporting numerical evidence of quantum ergodicity under permutations of the same masses. Quantum solvability, finiteness of the reflection group, and classical ergodicity need not match in general; Theorems~\ref{thm:hard-point-gas} and~\ref{thm:ring-gas} classify the finite reflection groups and show that all remaining mass tuples are classically weakly mixing.
 
-Theorem~\ref{thm:uniform} should also have a consequence for vibrating solids. Marklof and Rudnick \cite{MarklofRudnick2012} proved that almost all eigenfunctions of the Dirichlet Laplacian in a rational polygon are uniformly distributed in the polygon. They use the rational angles only to show that time averages of a function of the position converge to its mean. By Theorem~\ref{thm:uniform} this holds for every polytope in every dimension, and so we expect the same result for the eigenfunctions in every bounded polytope.
+There is also a natural quantum counterpart to Theorem~\ref{thm:uniform}. Quantum ergodicity of Dirichlet Laplacian eigenfunctions is known for $W^{2,\infty}$ convex domains \cite{GerardLeichtnam1993} and for domains with piecewise smooth boundary \cite{ZelditchZworski1996} whose billiard flow is ergodic. Without assuming ergodicity, Marklof and Rudnick \cite{MarklofRudnick2012} showed that in any rational polygon a density-one sequence of Dirichlet eigenfunctions becomes equidistributed in position, using rationality of the angles only to ensure that classical time averages of position functions converge to their mean. Since Theorem~\ref{thm:uniform} supplies this classical input for every bounded polytope in any dimension, one expects the same configuration-space equidistribution for Dirichlet eigenfunctions in all bounded polytopes.
 
-We end with some problems that we cannot solve by this method.
+Several questions lie beyond the methods of this paper.
 
 \begin{question}[All large times]
 \label{que:all-times}
 Can we take $J = [0,\infty)$ in Corollary~\ref{cor:container}?
 \end{question}
 
-For compact translation surfaces the corresponding statement is a conjecture of Boshernitzan, as Thomine reports in \cite{Thomine2020}. Chaika and Hubert \cite{ChaikaHubert2017} proved it along a set of times of density one for almost every translation surface. For every translation surface this weaker form follows from \cite[Theorem~1.3]{ChaikaForni2026}, and also from Theorem~\ref{thm:cone-rigidity}.
+For compact translation surfaces, this is a conjecture of Boshernitzan (see Thomine \cite{Thomine2020}). Chaika and Hubert \cite{ChaikaHubert2017} established convergence along a density-one set of times for almost every translation surface; for every translation surface, that density-one statement also follows from \cite[Theorem~1.3]{ChaikaForni2026} and from Theorem~\ref{thm:cone-rigidity}.
 
 \begin{question}[Strong mixing]
 Is there a bounded polytope, in any dimension, whose billiard flow is strongly mixing?
 \end{question}
 
-For polygons this question is asked by Chaika and Forni \cite[Question~1.6]{ChaikaForni2026}. Weak mixing excludes eigenfunctions, but the spectrum could still be singular. Our argument uses the eigenfunction equation from the very beginning, and it says nothing about the continuous part of the spectrum.
+In dimension two this was asked by Chaika and Forni \cite[Question~1.6]{ChaikaForni2026}. Our proof relies on the eigenfunction equation from the outset: it rules out nonconstant eigenfunctions, but it says nothing about the continuous spectrum, which could still be singular.
 
 \begin{question}[Rates for gases]
 Let $N \ge 3$, and suppose that the masses are not exceptional. How fast do time averages converge, and how does the rate depend on the masses?
 \end{question}
 
-The exceptional tuples are isolated, but a gas with masses close to an exceptional tuple should need a long time before it looks ergodic. Even for two particles, where the table is a right triangle, numerical work is difficult. Computations in \cite{WangCasatiProsen2014} suggested that the flow is not ergodic for a generic mass ratio, while by \cite{OpenAI2026a} it is ergodic whenever the acute angles are irrational multiples of $\pi$. In \cite{CasatiProsen1999} orbits in such a triangle were seen to explore the phase space extremely slowly.
+Although the exceptional tuples are isolated, a gas whose masses lie near an exceptional tuple should take a very long time to approach equilibrium. Even for two particles (a right-triangular billiard), numerical experiments are delicate: computations in \cite{WangCasatiProsen2014} appeared to suggest non-ergodicity for typical mass ratios, whereas \cite{OpenAI2026a} proved ergodicity whenever the acute angles are irrational multiples of $\pi$; slow exploration of phase space in such triangles was already observed in \cite{CasatiProsen1999}.
 
 \medskip
-The next problem concerns polytopes whose reflection group is infinite but not irreducible. Then $\mathbb{R}^d$ splits into irreducible subspaces $V_1, \dots, V_k$ of $\Gamma(Q)$, and the length of the component of $v$ in each $V_i$ is preserved by the flow.
+A further question concerns polytopes whose reflection group $\Gamma(Q)$ is infinite but reducible. Decompose $\mathbb{R}^d$ into irreducible $\Gamma(Q)$-invariant subspaces $V_1, \dots, V_k$; then the norms $|v_{V_1}|, \dots, |v_{V_k}|$ of the velocity components in the $V_i$ are conserved along every orbit.
 
 \begin{conjecture}
 \label{conj:components}
 Suppose that $\Gamma(Q)$ acts on each $V_i$ as an infinite group. Then the billiard flow is weakly mixing on almost every set of the form $\{(x,v) : |v_{V_1}| = r_1, \dots, |v_{V_k}| = r_k\}$, where $v_{V_i}$ is the component of $v$ in $V_i$.
 \end{conjecture}
 
-For convex $Q$ this is true. In that case $Q$ is a product of polytopes $Q_i \subset V_i$, the flow on such a set is a product of billiard flows with fixed speeds in the $Q_i$, each factor is weakly mixing by Theorem~\ref{thm:polytope-wm}, and a product of weakly mixing flows is weakly mixing. For nonconvex $Q$ the table need not be a product, and we only know that the flow on almost every such set is ergodic (Corollary~\ref{cor:components}). The assumption on the $V_i$ cannot simply be dropped, since in a right prism the motion along the axis is periodic.
+When $Q$ is convex, $Q$ splits as a product of polytopes $Q_i \subset V_i$, so the flow on each level set is a product of fixed-speed billiard flows that are individually weakly mixing by Theorem~\ref{thm:polytope-wm}, and the conjecture holds. Nonconvex polytopes need not split as products, and in general Corollary~\ref{cor:components} gives only ergodicity on almost every level set. Notice that the infiniteness assumption on every factor is necessary, as a right prism has periodic motion along its axis.
 
 \begin{question}[Walls hit from both sides]
 Let $d \ge 3$. Does Theorem~\ref{thm:polytope-wm} hold for polytopes with additional walls in the interior that reflect on both sides and do not divide the interior? Here $\Gamma(Q)$ is generated by the reflections in all walls, also in the additional ones.
 \end{question}
 
-In the plane the answer is yes. The double is then a compact oriented flat cone surface, with cone angle $4\pi$ at each free end of a wall, and Theorem~\ref{thm:cone-rigidity} applies, as does \cite{Hu2026b}. For $d \ge 3$ such a wall ends along a set of codimension two, and we expect that the double is again a flat cone manifold. The construction in Section~\ref{subsec:double} would have to be repeated for domains of this kind.
+In the plane the answer is affirmative: the double is still a compact oriented flat cone surface, with cone angle $4\pi$ at each free endpoint of a slit, so Theorem~\ref{thm:cone-rigidity} (and \cite{Hu2026b}) applies directly. For $d \ge 3$, the boundary of an interior wall has codimension two, and the double should again be a flat cone manifold once the construction of Section~\ref{subsec:double} is adapted to domains with slits.
 
 \appendix
 
@@ -1933,6 +1994,11 @@ Giovanni Forni, \emph{Twisted cohomological equations for translation flows},
 Giovanni Forni and Nelson Moll, \emph{Cohomological equation for geodesic flows
   on flat surfaces}, preprint, arXiv:2510.18128 (2025).
 
+\bibitem{GerardLeichtnam1993}
+Patrick G{\'e}rard and {\'E}ric Leichtnam, \emph{Ergodic properties of
+  eigenfunctions for the {D}irichlet problem}, Duke Mathematical Journal
+  \textbf{71} (1993), no.~2, 559--607.
+
 \bibitem{GrassbergerNadlerYang2002}
 Peter Grassberger, Walter Nadler, and Lei Yang, \emph{Heat conduction and
   entropy production in a one-dimensional hard-particle gas}, Physical Review
@@ -2053,6 +2119,11 @@ Jiao Wang, Giulio Casati, and Toma{\v{z}} Prosen, \emph{Nonergodicity and
 Katerina Zahradova, Julia Slipantschuk, Oscar~F. Bandtlow, and Wolfram Just,
   \emph{Impact of symmetry on ergodic properties of triangular billiards},
   Physical Review E \textbf{105} (2022), no.~1, L012201.
+
+\bibitem{ZelditchZworski1996}
+Steven Zelditch and Maciej Zworski, \emph{Ergodicity of eigenfunctions for
+  ergodic billiards}, Communications in Mathematical Physics \textbf{175}
+  (1996), no.~3, 673--682.
 
 \bibitem{ZemlyakovKatok1975}
 A.~N. Zemlyakov and A.~B. Katok, \emph{Topological transitivity of billiards in
